@@ -6,6 +6,7 @@
   "permissions": {
     "allow": [
       "Bash(ddev check)",
+      "Bash(ddev check:*)",
       "Bash(ddev build-frontend)",
       "Bash(ddev exec composer check)",
       "Bash(ddev exec composer check:*)",

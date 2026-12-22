@@ -14,6 +14,8 @@ export default defineNuxtConfig({
     cmsUrl: '',
     cmsInternalUrl: '',
   },
+  // Only for "ddev dev-frontend", which otherwise refuses other names than localhost.
+  devServer: { allowedHosts: ['.ddev.site'] },
   compatibilityDate: '2026-12-01',
 
   typo3: {

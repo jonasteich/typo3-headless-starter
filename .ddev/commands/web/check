@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 ## Description: Every static check and test of TYPO3 and the website, except the browser tests
-## Usage: check
+## Usage: check [cms|frontend]
+## Example: "ddev check" or "ddev check cms"
 set -euo pipefail
-cd /var/www/html/cms && composer check
-cd /var/www/html/frontend && npm run check
+side=${1:-all}
+
+if [ "$side" != frontend ]; then
+    cd /var/www/html/cms
+    composer check
+fi
+if [ "$side" != cms ]; then
+    cd /var/www/html/frontend
+    # The check builds the website again, and the running server would look for the files of the old build.
+    restart() { ! supervisorctl status webextradaemons:website | grep -q RUNNING || supervisorctl restart webextradaemons:website; }
+    trap restart EXIT
+    npm run check
+fi

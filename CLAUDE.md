@@ -5,7 +5,7 @@
 ## Befehle
 
 - `ddev setup`: leere Datenbank einrichten, mit Beispielseiten und den Konten `admin` und `editor`
-- `ddev check`: alle Prüfungen und Tests beider Seiten, ohne Browser
+- `ddev check`: alle Prüfungen und Tests ohne Browser, mit `cms` oder `frontend` nur eine Seite
 - `ddev exec composer fix`: Rector und Coding Standard anwenden
 - `ddev exec build/deploy.sh`: nach Änderungen an Schema, Content Blocks oder Rechten
 - `ddev typo3 cache:flush`: nach Änderungen an TypoScript
