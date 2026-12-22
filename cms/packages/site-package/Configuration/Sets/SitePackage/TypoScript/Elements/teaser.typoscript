@@ -1,0 +1,45 @@
+# Template for the output of a content block. The keys become the props of T3CeStarterTeaser.vue.
+tt_content.starter_teaser =< lib.contentElement
+tt_content.starter_teaser {
+  fields.content.fields {
+    header = TEXT
+    header.field = header
+
+    bodytext = TEXT
+    bodytext {
+      if.isTrue.field = bodytext
+      field = bodytext
+      parseFunc =< lib.parseFunc_RTE
+    }
+
+    image = TEXT
+    image.dataProcessing.10 = headless-files
+    image.dataProcessing.10 {
+      references.fieldName = starter_teaser_image
+      as = image
+      processingConfiguration {
+        maxWidth = 1280
+        fileExtension = webp
+        legacyReturn = 0
+        returnFlattenObject = 1
+        properties {
+          flatten = 1
+          includeOnly = alternative, width, height
+        }
+        autogenerate.urlSmall {
+          factor = 0.5
+          fileExtension = webp
+        }
+      }
+    }
+
+    link = TEXT
+    link.typolink {
+      parameter.field = starter_teaser_link
+      returnLast = result
+    }
+
+    linkText = TEXT
+    linkText.field = starter_teaser_link_text
+  }
+}

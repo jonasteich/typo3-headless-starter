@@ -1,0 +1,13 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Preview"/>
+
+<f:section name="Content">
+    <f:if condition="{data.image}">
+        <f:image image="{data.image}" width="160"/>
+    </f:if>
+    <p>{data.bodytext -> f:format.stripTags() -> f:format.crop(maxCharacters: 160)}</p>
+    <f:if condition="{data.link.url}">
+        <p>→ {data.link_text -> f:or(alternative: data.header)}</p>
+    </f:if>
+</f:section>
+</html>

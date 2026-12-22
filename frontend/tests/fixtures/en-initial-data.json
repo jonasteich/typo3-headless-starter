@@ -1,0 +1,48 @@
+{
+    "navigation": [
+        {
+            "title": "Examples",
+            "link": "/en/examples",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "hasSubpages": 0
+        }
+    ],
+    "i18n": [
+        {
+            "title": "Deutsch",
+            "link": "/",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 0,
+            "locale": "de-DE",
+            "navigationTitle": "Deutsch",
+            "twoLetterIsoCode": "de",
+            "hreflang": "de",
+            "direction": "ltr",
+            "flag": "flags-de",
+            "available": 1
+        },
+        {
+            "title": "English",
+            "link": "/en/",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 1,
+            "locale": "en-GB",
+            "navigationTitle": "English",
+            "twoLetterIsoCode": "en",
+            "hreflang": "en",
+            "direction": "ltr",
+            "flag": "flags-gb",
+            "available": 1
+        }
+    ],
+    "siteTitle": "Headless Starter"
+}

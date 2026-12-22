@@ -1,0 +1,44 @@
+name: headless-starter
+type: typo3
+docroot: cms/public
+composer_root: cms
+# "ddev exec" and "ddev ssh" start here
+working_dir:
+  web: /var/www/html/cms
+php_version: "8.4"
+webserver_type: nginx-fpm
+database:
+  type: mariadb
+  version: "10.11"
+nodejs_version: "24"
+timezone: Europe/Berlin
+# headless-starter.ddev.site is the website (.ddev/nginx_full/website.conf), the cms host is TYPO3.
+additional_hostnames:
+  - cms.headless-starter
+# cms/config/system/settings.php and additional.php belong to the project, DDEV must not write them.
+disable_settings_management: true
+web_environment:
+  - TYPO3_CONTEXT=Development/Ddev
+  - TYPO3_BASE_URL=https://cms.headless-starter.ddev.site
+  - TYPO3_FRONTEND_URL=https://headless-starter.ddev.site
+  - TYPO3_BACKEND_COOKIE_DOMAIN=headless-starter.ddev.site
+  - TYPO3_REVERSE_PROXY_IP=*
+  - TYPO3_DB_HOST=db
+  - TYPO3_DB_NAME=db
+  - TYPO3_DB_USER=db
+  - TYPO3_DB_PASSWORD=db
+  - TYPO3_MAIL_TRANSPORT=smtp
+  - TYPO3_MAIL_SMTP_SERVER=localhost:1025
+  - NUXT_CMS_URL=https://cms.headless-starter.ddev.site
+  # Inside the container, without TLS and without the DDEV router
+  - NUXT_CMS_INTERNAL_URL=http://127.0.0.1
+  - typo3DatabaseDriver=mysqli
+  - typo3DatabaseHost=db
+  - typo3DatabaseUsername=root
+  - typo3DatabasePassword=root
+  - typo3DatabaseName=functional
+web_extra_daemons:
+  # The website as it runs in production. Rebuild it with "ddev build-frontend".
+  - name: website
+    command: "bash -c 'until [ -f .output/server/index.mjs ]; do sleep 2; done; exec node .output/server/index.mjs'"
+    directory: /var/www/html/frontend

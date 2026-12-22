@@ -1,0 +1,394 @@
+{
+    "id": 5,
+    "type": "Standard",
+    "slug": "/text-und-medien",
+    "media": [],
+    "seo": {
+        "title": "Text & Medien",
+        "meta": [
+            {
+                "name": "generator",
+                "content": "TYPO3 CMS x T3Headless"
+            }
+        ],
+        "link": [
+            {
+                "href": "https://www.example.com/text-und-medien",
+                "rel": "canonical"
+            }
+        ],
+        "htmlAttrs": {
+            "lang": "de",
+            "dir": null
+        },
+        "bodyAttrs": {
+            "class": "pid-5 layout-layout-0"
+        }
+    },
+    "breadcrumbs": [
+        {
+            "title": "Startseite",
+            "link": "/",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "hasSubpages": 1
+        },
+        {
+            "title": "Text & Medien",
+            "link": "/text-und-medien",
+            "target": "",
+            "active": 1,
+            "current": 1,
+            "spacer": 0,
+            "hasSubpages": 0
+        }
+    ],
+    "appearance": {
+        "layout": "layout-0",
+        "backendLayout": "default"
+    },
+    "content": {
+        "colPos0": [
+            {
+                "id": 5,
+                "type": "header",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Überschrift",
+                    "subheader": "Unterzeile",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": ""
+                }
+            },
+            {
+                "id": 6,
+                "type": "text",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Text",
+                    "subheader": "",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "bodytext": "<p><a href=\"/beispiele\">Seite „Beispiele“</a>, <a href=\"https://www.example.com/fileadmin/user_upload/example.png\">Datei</a>, <a href=\"https://typo3.org\">TYPO3</a></p>"
+                }
+            },
+            {
+                "id": 7,
+                "type": "textmedia",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Text und Medien",
+                    "subheader": "",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "enlargeImageOnClick": false,
+                    "gallery": {
+                        "position": {
+                            "horizontal": "center",
+                            "vertical": "above",
+                            "noWrap": false
+                        },
+                        "width": 600,
+                        "count": {
+                            "files": 1,
+                            "columns": 1,
+                            "rows": 1
+                        },
+                        "columnSpacing": 10,
+                        "border": {
+                            "enabled": false,
+                            "width": 2,
+                            "padding": 0
+                        },
+                        "rows": {
+                            "1": {
+                                "columns": {
+                                    "1": {
+                                        "publicUrl": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.png",
+                                        "properties": {
+                                            "title": null,
+                                            "alternative": "Farbige Flächen als Platzhalter",
+                                            "description": null,
+                                            "link": null,
+                                            "linkData": null,
+                                            "mimeType": "image/png",
+                                            "type": "image",
+                                            "filename": "csm_example_hash.png",
+                                            "originalUrl": "https://www.example.com/fileadmin/user_upload/example.png",
+                                            "uidLocal": 1,
+                                            "fileReferenceUid": 3,
+                                            "size": "4 KB",
+                                            "dimensions": {
+                                                "width": 600,
+                                                "height": 400
+                                            },
+                                            "cropDimensions": {
+                                                "width": 600,
+                                                "height": 400
+                                            },
+                                            "crop": null,
+                                            "autoplay": null,
+                                            "extension": "png"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "bodytext": "<p>Neben einem Bild.</p>"
+                }
+            },
+            {
+                "id": 8,
+                "type": "bullets",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Liste",
+                    "subheader": "",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "bulletsType": 0,
+                    "bodytext": [
+                        "Eins",
+                        "Zwei"
+                    ]
+                }
+            },
+            {
+                "id": 9,
+                "type": "table",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Tabelle",
+                    "subheader": "",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "bodytext": [
+                        [
+                            "Tag",
+                            "Zeit"
+                        ],
+                        [
+                            "Montag",
+                            "9 Uhr"
+                        ]
+                    ],
+                    "tableCaption": "Öffnungszeiten",
+                    "cols": 0,
+                    "tableHeaderPosition": 1,
+                    "tableClass": "",
+                    "tableTfoot": "0"
+                }
+            },
+            {
+                "id": 10,
+                "type": "uploads",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Downloads",
+                    "subheader": "",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "media": [
+                        {
+                            "publicUrl": "https://www.example.com/fileadmin/user_upload/example.png",
+                            "properties": {
+                                "title": "Beispieldatei",
+                                "alternative": null,
+                                "description": null,
+                                "link": null,
+                                "linkData": null,
+                                "mimeType": "image/png",
+                                "type": "image",
+                                "filename": "example.png",
+                                "originalUrl": "https://www.example.com/fileadmin/user_upload/example.png",
+                                "uidLocal": 1,
+                                "fileReferenceUid": 4,
+                                "size": "144 KB",
+                                "dimensions": {
+                                    "width": 1200,
+                                    "height": 800
+                                },
+                                "cropDimensions": {
+                                    "width": 1200,
+                                    "height": 800
+                                },
+                                "crop": null,
+                                "autoplay": null,
+                                "extension": "png"
+                            }
+                        }
+                    ],
+                    "target": "",
+                    "displayFileSizeInformation": "1",
+                    "displayDescription": "0",
+                    "displayInformation": "0"
+                }
+            },
+            {
+                "id": 11,
+                "type": "menu_subpages",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Unterseiten",
+                    "subheader": "",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "menu": [
+                        {
+                            "title": "Beispiele",
+                            "link": "/beispiele",
+                            "target": "",
+                            "active": 0,
+                            "current": 0,
+                            "spacer": 0,
+                            "hasSubpages": 0
+                        },
+                        {
+                            "title": "Text & Medien",
+                            "link": "/text-und-medien",
+                            "target": "",
+                            "active": 1,
+                            "current": 1,
+                            "spacer": 0,
+                            "hasSubpages": 0
+                        }
+                    ]
+                }
+            },
+            {
+                "id": 12,
+                "type": "shortcut",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "shortcut": [
+                        {
+                            "id": 2,
+                            "type": "starter_teaser",
+                            "colPos": 0,
+                            "appearance": {
+                                "layout": "default",
+                                "frameClass": "default",
+                                "spaceBefore": "",
+                                "spaceAfter": ""
+                            },
+                            "content": {
+                                "header": "Teaser mit allen Feldern",
+                                "bodytext": "<p>Text mit <strong>Hervorhebung</strong>.</p>",
+                                "image": {
+                                    "url": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp",
+                                    "alternative": "Farbige Flächen als Platzhalter",
+                                    "width": 1200,
+                                    "height": 800,
+                                    "urlSmall": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp"
+                                },
+                                "link": {
+                                    "href": "/",
+                                    "target": null,
+                                    "class": null,
+                                    "title": null,
+                                    "linkText": "Startseite",
+                                    "additionalAttributes": []
+                                },
+                                "linkText": "Zur Startseite"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "i18n": [
+        {
+            "title": "Deutsch",
+            "link": "/text-und-medien",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 0,
+            "locale": "de-DE",
+            "navigationTitle": "Deutsch",
+            "twoLetterIsoCode": "de",
+            "hreflang": "de",
+            "direction": "ltr",
+            "flag": "flags-de",
+            "available": 1
+        },
+        {
+            "title": "English",
+            "link": "",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 1,
+            "locale": "en-GB",
+            "navigationTitle": "English",
+            "twoLetterIsoCode": "en",
+            "hreflang": "en",
+            "direction": "ltr",
+            "flag": "flags-gb",
+            "available": 0
+        }
+    ],
+    "title": "Text & Medien",
+    "hidden": false
+}

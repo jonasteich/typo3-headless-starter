@@ -1,0 +1,34 @@
+const LABELS = {
+  de: {
+    error: 'Es ist ein Fehler aufgetreten',
+    errorText: 'Bitte versuchen Sie es später noch einmal.',
+    home: 'Zur Startseite',
+    language: 'Sprache',
+    mainMenu: 'Hauptmenü',
+    notFound: 'Seite nicht gefunden',
+    notFoundText: 'Diese Seite gibt es nicht, oder sie ist umgezogen.',
+    preview: 'Vorschau: Diese Seite ist versteckt und nur für die Redaktion sichtbar.',
+    skip: 'Zum Inhalt springen',
+    video: 'Video laden',
+    videoText: 'Beim Laden werden Daten an den Anbieter des Videos übertragen.',
+  },
+  en: {
+    error: 'An error has occurred',
+    errorText: 'Please try again later.',
+    home: 'To the homepage',
+    language: 'Language',
+    mainMenu: 'Main menu',
+    notFound: 'Page not found',
+    notFoundText: 'This page does not exist or has moved.',
+    preview: 'Preview: this page is hidden and only visible to editors.',
+    skip: 'Skip to content',
+    video: 'Load video',
+    videoText: 'Loading it sends data to the provider of the video.',
+  },
+}
+
+/** Texts of the interface. Everything editors maintain comes from TYPO3. */
+export function useLabels() {
+  const { currentLocale } = useT3i18n()
+  return computed(() => LABELS[currentLocale.value as keyof typeof LABELS] ?? LABELS.de)
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="labels.xlf" product-name="site_package">
+        <body>
+            <trans-unit id="title" approved="yes">
+                <source>Teaser</source>
+                <target>Teaser</target>
+            </trans-unit>
+            <trans-unit id="description" approved="yes">
+                <source>Heading and text, optionally with image and link</source>
+                <target>Überschrift und Text, optional mit Bild und Link</target>
+            </trans-unit>
+            <trans-unit id="image.label" approved="yes">
+                <source>Image</source>
+                <target>Bild</target>
+            </trans-unit>
+            <trans-unit id="image.description" approved="yes">
+                <source>Optional. Fill in the alternative text.</source>
+                <target>Optional. Bitte Alternativtext ausfüllen.</target>
+            </trans-unit>
+            <trans-unit id="link.label" approved="yes">
+                <source>Link</source>
+                <target>Link</target>
+            </trans-unit>
+            <trans-unit id="link_text.label" approved="yes">
+                <source>Link text</source>
+                <target>Linktext</target>
+            </trans-unit>
+            <trans-unit id="link_text.description" approved="yes">
+                <source>Says where the link leads. Without it the heading is used.</source>
+                <target>Nennt das Ziel des Links. Ohne Angabe wird die Überschrift verwendet.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

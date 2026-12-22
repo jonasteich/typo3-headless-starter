@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+## Description: Install everything into an empty database, with example pages and an editor account
+## Usage: setup
+## Example: "ddev setup"
+set -euo pipefail
+cd "${DDEV_APPROOT}"
+
+# Random per computer and never committed. The web container reads the file when it starts.
+secrets=.ddev/.env.web
+random() { head -c 1024 /dev/urandom | LC_ALL=C tr -dc 'a-zA-Z0-9' | cut -c "1-$1"; }
+if [ ! -f "$secrets" ]; then
+    (umask 077; printf 'TYPO3_ENCRYPTION_KEY=%s\nLOCAL_PASSWORD=%s-aA1\n' "$(random 96)" "$(random 20)" > "$secrets")
+    ddev stop
+fi
+
+ddev start
+ddev composer install
+if ddev typo3 site:list >/dev/null 2>&1 && ddev mysql -N -e 'SELECT 1 FROM pages LIMIT 1' 2>/dev/null | grep -q 1; then
+    echo 'The database already has content. To start over: ddev delete -O && ddev setup'
+    exit 1
+fi
+ddev exec 'ADMIN_PASSWORD="$LOCAL_PASSWORD" build/setup.sh --example'
+ddev exec 'vendor/bin/typo3 backend:user:create --no-interaction --username=editor --password="$LOCAL_PASSWORD" --email=editor@example.com --groups=1 --language=de'
+ddev build-frontend
+# The installer would write a path that does not fit, because "ddev exec" starts in cms/.
+mcp=$(cat .mcp.json)
+ddev exec 'cd .. && cms/vendor/bin/typo3-dev-companion install --agent=claude' >/dev/null
+printf '%s\n' "$mcp" > .mcp.json
+# Workflows for work on the TYPO3 Core itself, not for projects.
+rm -rf .claude/skills/typo3-core-*
+
+echo
+echo "Website:  https://headless-starter.ddev.site"
+echo "Backend:  https://cms.headless-starter.ddev.site/typo3/"
+echo "Accounts: admin and editor, password: ddev local-password"

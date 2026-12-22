@@ -1,0 +1,19 @@
+name: starter/teaser
+group: default
+fields:
+  - identifier: header
+    useExistingField: true
+    required: true
+  - identifier: bodytext
+    useExistingField: true
+    enableRichtext: true
+  - identifier: image
+    type: File
+    allowed: common-image-types
+    relationship: oneToOne
+  - identifier: link
+    type: Link
+    allowedTypes: [page, url, file, email]
+  - identifier: link_text
+    type: Text
+    max: 60

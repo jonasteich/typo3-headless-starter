@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env:
+      TYPO3_CONTEXT: Production
+      TYPO3_BASE_URL: http://localhost:8080
+      TYPO3_FRONTEND_URL: http://localhost:3000
+      NUXT_CMS_URL: http://localhost:8080
+      TYPO3_TRUSTED_HOSTS: localhost:8080
+      TYPO3_DB_HOST: 127.0.0.1
+      TYPO3_DB_NAME: website
+      TYPO3_DB_USER: root
+      TYPO3_DB_PASSWORD: root
+      typo3DatabaseDriver: mysqli
+      typo3DatabaseHost: 127.0.0.1
+      typo3DatabaseUsername: root
+      typo3DatabasePassword: root
+      typo3DatabaseName: functional
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, mysqli, pdo_mysql, zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - name: Prepare secrets, database and image tools
+        run: |
+          echo "TYPO3_ENCRYPTION_KEY=$(openssl rand -hex 48)" >> "$GITHUB_ENV"
+          echo "LOCAL_PASSWORD=$(openssl rand -hex 12)-aA1" >> "$GITHUB_ENV"
+          mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE website CHARACTER SET utf8mb4"
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          sudo locale-gen de_DE.UTF-8 en_GB.UTF-8
+      - run: composer install --no-interaction --no-progress
+        working-directory: cms
+      - name: Install on an empty database
+        working-directory: cms
+        run: |
+          ADMIN_PASSWORD="$LOCAL_PASSWORD" build/setup.sh --example
+          vendor/bin/typo3 backend:user:create --no-interaction --username=editor --password="$LOCAL_PASSWORD" --email=editor@example.com --groups=1 --language=de
+      - run: composer check
+        working-directory: cms
+      - run: npm ci && npm run build && npm run check
+        working-directory: frontend
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: End-to-end tests
+        env:
+          BASE_URL: http://localhost:3000
+          CMS_URL: http://localhost:8080
+          PHP_CLI_SERVER_WORKERS: 4
+        run: |
+          (cd cms && exec php -d memory_limit=512M -S localhost:8080 -t public build/router.php) > cms/var/log/server.log 2>&1 &
+          node frontend/.output/server/index.mjs > cms/var/log/website.log 2>&1 &
+          timeout 30 bash -c 'until curl -sf -o /dev/null http://localhost:3000/; do sleep 1; done'
+          cd e2e && npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: logs
+          path: |
+            cms/var/log
+            e2e/results

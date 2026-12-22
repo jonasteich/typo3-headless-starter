@@ -1,0 +1,40 @@
+rootPageId: 1
+websiteTitle: 'Headless Starter'
+# "base" is TYPO3 itself, "frontendBase" the website in Nuxt. Files are delivered through the website as well.
+headless: 1
+base: 'https://cms.example.com/'
+frontendBase: 'https://www.example.com/'
+frontendApiProxy: 'https://www.example.com'
+baseVariants:
+  - base: '%env(TYPO3_BASE_URL)%/'
+    frontendBase: '%env(TYPO3_FRONTEND_URL)%/'
+    frontendApiProxy: '%env(TYPO3_FRONTEND_URL)%'
+    condition: 'getenv("TYPO3_BASE_URL") != ""'
+dependencies:
+  - starter/site-package
+languages:
+  - title: Deutsch
+    enabled: true
+    languageId: 0
+    base: /
+    locale: de_DE.UTF-8
+    hreflang: de
+    navigationTitle: Deutsch
+    flag: de
+  - title: English
+    enabled: true
+    languageId: 1
+    base: /en/
+    locale: en_GB.UTF-8
+    hreflang: en
+    navigationTitle: English
+    flag: gb
+    fallbackType: strict
+    fallbacks: ''
+routes:
+  # Search engines should index the website, not the API. Its robots.txt comes from Nuxt.
+  - route: robots.txt
+    type: staticText
+    content: |
+      User-agent: *
+      Disallow: /

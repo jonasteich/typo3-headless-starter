@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+## Description: Build the website and restart it
+## Usage: build-frontend
+set -euo pipefail
+cd /var/www/html/frontend
+# Installed again whenever the lock file changed
+stamp=node_modules/.installed
+cmp -s package-lock.json "$stamp" || { npm ci; cp package-lock.json "$stamp"; }
+npm run build
+supervisorctl restart webextradaemons:website

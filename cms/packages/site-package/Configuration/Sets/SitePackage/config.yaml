@@ -1,0 +1,5 @@
+name: starter/site-package
+label: 'Site package'
+dependencies:
+  - typo3/seo-sitemap
+  - friendsoftypo3/headless

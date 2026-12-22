@@ -1,0 +1,6 @@
+# New pages belong to the group "Editor", which "typo3 setup:begroups:default" creates as uid 1.
+TCEMAIN.permissions {
+  groupid = 1
+  user = show,edit,delete,new,editcontent
+  group = show,edit,delete,new,editcontent
+}

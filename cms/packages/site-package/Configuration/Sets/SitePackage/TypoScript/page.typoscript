@@ -1,0 +1,16 @@
+# The answer for a page. EXT:headless provides id, slug, seo, breadcrumbs, appearance, content and i18n.
+# Its page object lets browsers keep the answer for a year, editors could not change anything then.
+page.config.sendCacheHeaders = 0
+
+page {
+  meta.description.field = description
+
+  10.fields {
+    title = TEXT
+    title.field = title
+
+    # Only editors receive hidden pages. The website marks them as a preview.
+    hidden = BOOL
+    hidden.field = hidden
+  }
+}

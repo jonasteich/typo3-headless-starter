@@ -1,0 +1,26 @@
+{
+  "name": "starter/site-package",
+  "description": "Content model and JSON output of the website: site set, backend layouts and content blocks",
+  "type": "typo3-cms-extension",
+  "license": "GPL-2.0-or-later",
+  "version": "1.0.0",
+  "require": {
+    "php": "^8.4",
+    "friendsoftypo3/content-blocks": "^2.4",
+    "friendsoftypo3/headless": "^5.0",
+    "typo3/cms-core": "^14.3",
+    "typo3/cms-frontend": "^14.3",
+    "typo3/cms-rte-ckeditor": "^14.3",
+    "typo3/cms-seo": "^14.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Starter\\SitePackage\\": "Classes/"
+    }
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "site_package"
+    }
+  }
+}

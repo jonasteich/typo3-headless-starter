@@ -1,0 +1,15 @@
+# ?type=834: what every page of a language shares. The website loads it once per language.
+initialData.config.sendCacheHeaders = 0
+
+initialData.10.fields {
+  siteTitle = TEXT
+  siteTitle.data = siteLanguage:websiteTitle // site:websiteTitle
+
+  navigation.dataProcessing.10 {
+    special >
+    special = directory
+    special.value.data = leveluid:0
+    levels = 1
+    as = main
+  }
+}

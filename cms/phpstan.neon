@@ -1,0 +1,9 @@
+parameters:
+    level: 8
+    paths:
+        - packages
+        - config/system/additional.php
+    excludePaths:
+        - packages/*/Resources/*
+        - packages/*/Configuration/*
+    treatPhpDocTypesAsCertain: false

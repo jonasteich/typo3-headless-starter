@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledMcpjsonServers": [
+    "typo3-dev-companion"
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(ddev check)",
+      "Bash(ddev build-frontend)",
+      "Bash(ddev exec composer check)",
+      "Bash(ddev exec composer check:*)",
+      "Bash(ddev exec composer fix)",
+      "Bash(ddev exec composer test:functional)",
+      "Bash(ddev exec build/deploy.sh)",
+      "Bash(ddev typo3 cache:flush)",
+      "Bash(ddev typo3 list)",
+      "mcp__typo3-dev-companion"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.ddev/.env.web)",
+      "Edit(./cms/vendor/**)",
+      "Edit(./cms/public/_assets/**)",
+      "Edit(./frontend/node_modules/**)",
+      "Edit(./frontend/tests/fixtures/**)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check.sh",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

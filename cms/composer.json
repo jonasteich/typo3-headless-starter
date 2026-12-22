@@ -1,0 +1,96 @@
+{
+  "name": "starter/cms",
+  "description": "TYPO3 14 LTS as a JSON API for the website in ../frontend",
+  "type": "project",
+  "license": "GPL-2.0-or-later",
+  "repositories": {
+    "packages": {
+      "type": "path",
+      "url": "packages/*"
+    }
+  },
+  "require": {
+    "php": "^8.4",
+    "friendsoftypo3/headless": "^5.0",
+    "starter/site-package": "@dev",
+    "typo3/cms-backend": "^14.3",
+    "typo3/cms-belog": "^14.3",
+    "typo3/cms-beuser": "^14.3",
+    "typo3/cms-core": "^14.3",
+    "typo3/cms-dashboard": "^14.3",
+    "typo3/cms-extbase": "^14.3",
+    "typo3/cms-filelist": "^14.3",
+    "typo3/cms-filemetadata": "^14.3",
+    "typo3/cms-fluid": "^14.3",
+    "typo3/cms-frontend": "^14.3",
+    "typo3/cms-impexp": "^14.3",
+    "typo3/cms-info": "^14.3",
+    "typo3/cms-install": "^14.3",
+    "typo3/cms-linkvalidator": "^14.3",
+    "typo3/cms-lowlevel": "^14.3",
+    "typo3/cms-recycler": "^14.3",
+    "typo3/cms-redirects": "^14.3",
+    "typo3/cms-reports": "^14.3",
+    "typo3/cms-rte-ckeditor": "^14.3",
+    "typo3/cms-scheduler": "^14.3",
+    "typo3/cms-seo": "^14.3",
+    "typo3/cms-setup": "^14.3",
+    "typo3/cms-tstemplate": "^14.3",
+    "typo3/cms-viewpage": "^14.3"
+  },
+  "require-dev": {
+    "phpstan/extension-installer": "^1.4",
+    "saschaegerer/phpstan-typo3": "^3.1",
+    "ssch/typo3-rector": "^3.19",
+    "typo3/coding-standards": "^0.9",
+    "typo3/dev-companion": "dev-main#8bd22621417b6142fe334d056af2e761962cb9ed",
+    "typo3/testing-framework": "^9"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Starter\\SitePackage\\Tests\\": "packages/site-package/Tests/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "phpstan/extension-installer": true,
+      "typo3/class-alias-loader": true,
+      "typo3/cms-composer-installers": true
+    },
+    "platform": {
+      "php": "8.4.1"
+    },
+    "sort-packages": true
+  },
+  "extra": {
+    "typo3/cms": {
+      "web-dir": "public"
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "scripts": {
+    "check": [
+      "@check:cs",
+      "@check:phpstan",
+      "@check:rector",
+      "@check:blocks",
+      "@check:fluid",
+      "@test:functional"
+    ],
+    "check:cs": "php-cs-fixer check --diff",
+    "check:phpstan": "phpstan analyse --memory-limit=1G --no-progress",
+    "check:rector": "rector process --dry-run --no-progress-bar",
+    "check:blocks": "typo3 content-blocks:lint",
+    "check:fluid": "typo3 fluid:analyze",
+    "fix": [
+      "rector process --no-progress-bar",
+      "php-cs-fixer fix"
+    ],
+    "test:functional": "phpunit -c build/phpunit/FunctionalTests.xml"
+  },
+  "scripts-descriptions": {
+    "check": "Run every static check and the functional tests",
+    "fix": "Apply Rector rules and the coding standard"
+  }
+}

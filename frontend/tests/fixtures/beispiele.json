@@ -1,0 +1,160 @@
+{
+    "id": 3,
+    "type": "Standard",
+    "slug": "/beispiele",
+    "media": [],
+    "seo": {
+        "title": "Beispiele",
+        "meta": [
+            {
+                "name": "description",
+                "content": "Elemente &amp; &quot;Varianten&quot;"
+            },
+            {
+                "name": "generator",
+                "content": "TYPO3 CMS x T3Headless"
+            }
+        ],
+        "link": [
+            {
+                "href": "https://www.example.com/beispiele",
+                "rel": "canonical"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "de",
+                "href": "https://www.example.com/beispiele"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "en",
+                "href": "https://www.example.com/en/examples"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "x-default",
+                "href": "https://www.example.com/beispiele"
+            }
+        ],
+        "htmlAttrs": {
+            "lang": "de",
+            "dir": null
+        },
+        "bodyAttrs": {
+            "class": "pid-3 layout-layout-0"
+        }
+    },
+    "breadcrumbs": [
+        {
+            "title": "Startseite",
+            "link": "/",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "hasSubpages": 1
+        },
+        {
+            "title": "Beispiele",
+            "link": "/beispiele",
+            "target": "",
+            "active": 1,
+            "current": 1,
+            "spacer": 0,
+            "hasSubpages": 0
+        }
+    ],
+    "appearance": {
+        "layout": "layout-0",
+        "backendLayout": "default"
+    },
+    "content": {
+        "colPos0": [
+            {
+                "id": 1,
+                "type": "starter_teaser",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Teaser nur mit Pflichtfeldern",
+                    "bodytext": "",
+                    "image": null,
+                    "link": "",
+                    "linkText": ""
+                }
+            },
+            {
+                "id": 2,
+                "type": "starter_teaser",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Teaser mit allen Feldern",
+                    "bodytext": "<p>Text mit <strong>Hervorhebung</strong>.</p>",
+                    "image": {
+                        "url": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp",
+                        "alternative": "Farbige Flächen als Platzhalter",
+                        "width": 1200,
+                        "height": 800,
+                        "urlSmall": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp"
+                    },
+                    "link": {
+                        "href": "/",
+                        "target": null,
+                        "class": null,
+                        "title": null,
+                        "linkText": "Startseite",
+                        "additionalAttributes": []
+                    },
+                    "linkText": "Zur Startseite"
+                }
+            }
+        ]
+    },
+    "i18n": [
+        {
+            "title": "Deutsch",
+            "link": "/beispiele",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 0,
+            "locale": "de-DE",
+            "navigationTitle": "Deutsch",
+            "twoLetterIsoCode": "de",
+            "hreflang": "de",
+            "direction": "ltr",
+            "flag": "flags-de",
+            "available": 1
+        },
+        {
+            "title": "English",
+            "link": "/en/examples",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 1,
+            "locale": "en-GB",
+            "navigationTitle": "English",
+            "twoLetterIsoCode": "en",
+            "hreflang": "en",
+            "direction": "ltr",
+            "flag": "flags-gb",
+            "available": 1
+        }
+    ],
+    "title": "Beispiele",
+    "hidden": false
+}

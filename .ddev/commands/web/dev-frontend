@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+## Description: Run the website in development mode with hot reload until Ctrl+C
+## Usage: dev-frontend
+set -euo pipefail
+cd /var/www/html/frontend
+supervisorctl stop webextradaemons:website
+trap 'supervisorctl start webextradaemons:website' EXIT
+npm run dev

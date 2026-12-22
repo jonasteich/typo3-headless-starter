@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+## Description: Every static check and test of TYPO3 and the website, except the browser tests
+## Usage: check
+set -euo pipefail
+cd /var/www/html/cms && composer check
+cd /var/www/html/frontend && npm run check
