@@ -6,9 +6,9 @@ paths:
   - "frontend/nuxt.config.ts"
 ---
 
-- Keine Geheimnisse in Dateien unter Git. Jede neue Variable steht auch in `docs/deployment.md`.
-- Lockerungen (Debug, `trustedHostsPattern`) stehen nur im Zweig für den Development-Kontext.
-- Sprachen stehen an zwei Stellen: `cms/config/sites/main/config.yaml` und `frontend/nuxt.config.ts`. Dazu kommen `useLabels.ts` und die Sitemap in `robots.txt.get.ts`.
-- Prüfe Änderungen an Setup oder Konfiguration mit einem frischen Klon und leerer Datenbank, im Development- und im Production-Kontext. Öffne dabei auch das Backend und die Vorschau einer versteckten Seite.
-- Eine zweite Website braucht einen eigenen Host für das CMS, kein Pfad in `base`: EXT:headless lässt den Pfad in allen Links stehen. Dazu `server_name` in `.ddev/nginx_full/website.conf`, `additional_hostnames` und `TYPO3_TRUSTED_HOSTS`. Der Nuxt-Server kennt bisher nur ein CMS.
-- Adressen in `.ddev/config.yaml` aus `${DDEV_SITENAME}` und `${DDEV_TLD}` bilden, nie fest eintragen.
+- No secrets in files under Git. Every new variable is also listed in `docs/deployment.md`.
+- Relaxations (debug, `trustedHostsPattern`) belong only in the branch for the Development context.
+- Languages are defined in two places: `cms/config/sites/main/config.yaml` and `frontend/nuxt.config.ts`. In addition there are `useLabels.ts` and the sitemap in `robots.txt.get.ts`.
+- Check changes to setup or configuration with a fresh clone and an empty database, in the Development and in the Production context. Also open the backend and the preview of a hidden page.
+- A second website needs its own host for the CMS, no path in `base`: EXT:headless leaves the path in all links. Add `server_name` in `.ddev/nginx_full/website.conf`, `additional_hostnames` and `TYPO3_TRUSTED_HOSTS`. So far the Nuxt server only knows one CMS.
+- Build addresses in `.ddev/config.yaml` from `${DDEV_SITENAME}` and `${DDEV_TLD}`, never hard-code them.

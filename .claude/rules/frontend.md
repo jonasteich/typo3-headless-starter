@@ -3,13 +3,13 @@ paths:
   - "frontend/**"
 ---
 
-- Komponenten für TYPO3 liegen in `app/components/typo3` und heißen nach dem Typ: `starter_teaser` wird `T3CeStarterTeaser`, ein Backend-Layout `default` wird `T3BlDefault`. Eine gleichnamige Datei ersetzt die des Moduls `@t3headless/nuxt-typo3`.
-- Deklariere jedes Feld aus dem JSON als Prop. Was fehlt, landet als Attribut im HTML.
-- Nur `server/utils/cms.ts` spricht mit TYPO3. Browser und Server-Rendering nutzen `/api/typo3`. Keine Adresse von TYPO3 in `runtimeConfig.public`.
-- In Layouts und Komponenten der Seite `useCurrentPage()` nehmen. Der Zustand des Moduls enthält schon die nächste Seite, während die alte noch zu sehen ist.
-- Alles, was Besucher absenden: Skill `formulare`.
-- Leere Felder kommen als `""` oder `null` an und erzeugen kein Markup.
-- Links immer mit `T3Link`, Rich Text immer mit `T3HtmlParser`. Beide unterscheiden Seiten von Dateien.
-- Texte der Oberfläche stehen in `app/composables/useLabels.ts`, in jeder Sprache, auch `aria-label`.
-- `tests/fixtures` nie von Hand ändern. Die Dateien schreibt der PHP-Test: `ddev exec 'UPDATE_FIXTURES=1 composer test'`.
-- Die Website läuft in DDEV als Build. Nach einer Änderung `ddev build-frontend`, erst dann im Browser prüfen.
+- Components for TYPO3 are in `app/components/typo3` and are named after the type: `starter_teaser` becomes `T3CeStarterTeaser`, a backend layout `default` becomes `T3BlDefault`. A file with the same name replaces the one of the module `@t3headless/nuxt-typo3`.
+- Declare every field of the JSON as a prop. Whatever is missing ends up as an attribute in the HTML.
+- Only `server/utils/cms.ts` talks to TYPO3. Browser and server rendering use `/api/typo3`. No address of TYPO3 in `runtimeConfig.public`.
+- In layouts and page components use `useCurrentPage()`. The state of the module already holds the next page while the old one is still visible.
+- Anything visitors submit: skill `forms`.
+- Empty fields arrive as `""` or `null` and produce no markup.
+- Always use `T3Link` for links and `T3HtmlParser` for rich text. Both tell pages and files apart.
+- Interface texts are in `app/composables/useLabels.ts`, in every language, including `aria-label`.
+- Never change `tests/fixtures` by hand. The PHP test writes the files: `ddev exec 'UPDATE_FIXTURES=1 composer test'`.
+- In DDEV the website runs as a build. After a change run `ddev build-frontend`, only then check in the browser.

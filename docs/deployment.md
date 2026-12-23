@@ -1,40 +1,40 @@
-# Betrieb
+# Operations
 
-## Umgebungsvariablen
+## Environment variables
 
 ### TYPO3 (`cms/`)
 
-Die Variablen müssen für Webserver, Konsole und Cronjobs gesetzt sein, auch schon bei `composer install`.
+The variables have to be set for web server, console and cron jobs, already during `composer install`.
 
-| Variable | Bedeutung |
+| Variable | Meaning |
 |---|---|
 | `TYPO3_CONTEXT` | `Production` |
-| `TYPO3_ENCRYPTION_KEY` | Pflicht, mindestens 64 Zeichen: `openssl rand -hex 48`. Ohne den Schlüssel startet TYPO3 nicht. |
-| `TYPO3_BASE_URL`, `TYPO3_FRONTEND_URL` | Adressen von TYPO3 und Website ohne Schrägstrich am Ende, immer beide. Ohne sie gelten die Werte aus `config/sites/main/config.yaml`. |
-| `TYPO3_BACKEND_COOKIE_DOMAIN` | gemeinsame Domain beider Adressen, etwa `example.com`. Ohne sie zeigt die Vorschau keine versteckten Seiten. Jede Subdomain erhält damit das Cookie des Backends. |
-| `TYPO3_TRUSTED_HOSTS` | regulärer Ausdruck für erlaubte Hostnamen, etwa `cms\.example\.com` |
-| `TYPO3_REVERSE_PROXY_IP` | Adresse des Nuxt-Servers, dazu die eines Proxys vor TYPO3, mit Komma getrennt. Ohne sie sieht TYPO3 alle Besucher unter einer Adresse. |
-| `TYPO3_DB_HOST`, `TYPO3_DB_PORT`, `TYPO3_DB_NAME`, `TYPO3_DB_USER`, `TYPO3_DB_PASSWORD` | Datenbank |
-| `TYPO3_MAIL_TRANSPORT` | `smtp` oder `sendmail` |
-| `TYPO3_MAIL_SMTP_SERVER`, `TYPO3_MAIL_SMTP_USERNAME`, `TYPO3_MAIL_SMTP_PASSWORD` | Mailserver als `host:port` und Zugangsdaten |
-| `TYPO3_MAIL_FROM_ADDRESS`, `TYPO3_MAIL_FROM_NAME` | Absender |
-| `TYPO3_INSTALL_TOOL_PASSWORD_HASH` | nur bei Bedarf. In Shell-Dateien in einfache Anführungszeichen setzen, der Hash enthält `$`. |
+| `TYPO3_ENCRYPTION_KEY` | Required, at least 64 characters: `openssl rand -hex 48`. TYPO3 does not start without the key. |
+| `TYPO3_BASE_URL`, `TYPO3_FRONTEND_URL` | Addresses of TYPO3 and website without a trailing slash, always both. Without them the values from `config/sites/main/config.yaml` apply. |
+| `TYPO3_BACKEND_COOKIE_DOMAIN` | common domain of both addresses, such as `example.com`. Without it the preview shows no hidden pages. Every subdomain then receives the backend cookie. |
+| `TYPO3_TRUSTED_HOSTS` | regular expression for allowed host names, such as `cms\.example\.com` |
+| `TYPO3_REVERSE_PROXY_IP` | address of the Nuxt server, plus that of a proxy in front of TYPO3, separated by commas. Without it TYPO3 sees all visitors under one address. |
+| `TYPO3_DB_HOST`, `TYPO3_DB_PORT`, `TYPO3_DB_NAME`, `TYPO3_DB_USER`, `TYPO3_DB_PASSWORD` | Database |
+| `TYPO3_MAIL_TRANSPORT` | `smtp` or `sendmail` |
+| `TYPO3_MAIL_SMTP_SERVER`, `TYPO3_MAIL_SMTP_USERNAME`, `TYPO3_MAIL_SMTP_PASSWORD` | Mail server as `host:port` and credentials |
+| `TYPO3_MAIL_FROM_ADDRESS`, `TYPO3_MAIL_FROM_NAME` | Sender |
+| `TYPO3_INSTALL_TOOL_PASSWORD_HASH` | only if needed. Put it in single quotes in shell files, the hash contains `$`. |
 
 ### Website (`frontend/`)
 
-Nuxt liest die Variablen beim Start, nicht beim Bauen. Derselbe Build läuft in jeder Umgebung.
+Nuxt reads the variables at startup, not during the build. The same build runs in every environment.
 
-| Variable | Bedeutung |
+| Variable | Meaning |
 |---|---|
-| `NUXT_CMS_URL` | Pflicht: öffentliche Adresse von TYPO3, dieselbe wie `TYPO3_BASE_URL` |
-| `NUXT_CMS_INTERNAL_URL` | nur falls der Server TYPO3 über eine andere Adresse erreicht, etwa im internen Netz |
-| `PORT`, `HOST` | Adresse, unter der Nuxt lauscht. Vorgabe ist Port 3000. |
+| `NUXT_CMS_URL` | Required: public address of TYPO3, the same as `TYPO3_BASE_URL` |
+| `NUXT_CMS_INTERNAL_URL` | only if the server reaches TYPO3 under another address, such as in an internal network |
+| `PORT`, `HOST` | address Nuxt listens on. The default is port 3000. |
 
-Vor dem Nuxt-Server steht ein Proxy mit TLS. Er setzt `X-Forwarded-For`, `X-Forwarded-Host` und `X-Forwarded-Proto` selbst und übernimmt keine Werte vom Besucher.
+A proxy with TLS sits in front of the Nuxt server. It sets `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself and takes no values from the visitor.
 
-Besucher brauchen TYPO3 nicht. Die Adresse des CMS lässt sich auf Redaktion und Nuxt-Server beschränken.
+Visitors do not need TYPO3. Access to the address of the CMS can be restricted to editors and the Nuxt server.
 
-## Erste Installation
+## First installation
 
 ```bash
 cd cms
@@ -42,33 +42,33 @@ composer install --no-dev
 ADMIN_PASSWORD='…' build/setup.sh
 ```
 
-Das Skript erwartet eine leere Datenbank und legt Startseite, Gruppe `Editor` und das Administratorkonto an, keine Beispielinhalte.
+The script expects an empty database and creates the root page, the group `Editor` and the administrator account, no example content.
 
 ```bash
 cd frontend
 npm ci && npm run build
-node .output/server/index.mjs     # als Dienst, der bei Fehlern neu startet
+node .output/server/index.mjs     # as a service that restarts on errors
 ```
 
-Auf den Server muss nur `.output`, es enthält alle Abhängigkeiten.
+Only `.output` has to go to the server, it contains all dependencies.
 
-## Jedes weitere Deployment
+## Every further deployment
 
-Zuerst TYPO3, dann die Website. Entfernt eine Änderung ein Feld aus dem JSON, geht zuerst die Website online, die es nicht mehr braucht.
+TYPO3 first, then the website. If a change removes a field from the JSON, the website that no longer needs it goes online first.
 
 ```bash
 cd cms && composer install --no-dev && build/deploy.sh
-cd frontend && npm ci && npm run build      # danach den Dienst neu starten
+cd frontend && npm ci && npm run build      # then restart the service
 ```
 
-Beide Kommandos geben am Ende `TODO` aus, wenn Rechte zu entscheiden sind. Neue Tabellen sieht die Redaktion erst, wenn `Configuration/Editors.yaml` ihres Pakets sie unter `tables` nennt. Personendaten gehören unter `restrictedTables`.
+Both commands print `TODO` at the end if permissions have to be decided. Editors only see new tables once `Configuration/Editors.yaml` of their package names them under `tables`. Personal data belongs under `restrictedTables`.
 
-Was Administratoren der Gruppe `Editor` entzogen oder zusätzlich gegeben haben, bleibt bei jedem Deployment so.
+Whatever administrators have removed from or additionally given to the group `Editor` stays that way on every deployment.
 
-## Cronjob
+## Cron job
 
 ```
-*/5 * * * * cd /pfad/zum/projekt/cms && vendor/bin/typo3 scheduler:run
+*/5 * * * * cd /path/to/project/cms && vendor/bin/typo3 scheduler:run
 ```
 
-Vor dem Livegang: Adressen in `cms/config/sites/main/config.yaml` anpassen, Datensicherung für Datenbank und `cms/public/fileadmin` einrichten, als Redaktion die Vorschau einer versteckten Seite öffnen.
+Before going live: adjust the addresses in `cms/config/sites/main/config.yaml`, set up backups for the database and `cms/public/fileadmin`, and open the preview of a hidden page as an editor.

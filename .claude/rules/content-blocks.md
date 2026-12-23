@@ -4,21 +4,21 @@ paths:
   - "cms/packages/*/Configuration/Sets/**/*.typoscript"
 ---
 
-- TypoScript und PHP nehmen den Spaltennamen mit Präfix (`starter_teaser_feld`), die Backend-Vorschau in Fluid den Namen aus der YAML (`{data.feld}`). Bei `useExistingField` sind beide gleich.
-- Ein einzelnes Bild braucht `relationship: oneToOne`. Mit `maxitems: 1` kommt trotzdem eine Liste an.
-- Ein leeres Link-Feld ist in Fluid ein Objekt und damit wahr. Prüfe `{data.link.url}`.
-- Gib in TypoScript nur aus, was die Komponente braucht. `parseFunc` braucht `if.isTrue.field`, sonst gibt es bei leerem Text eine Deprecation.
-- Zahlen und Wahrheitswerte mit `INT`, `FLOAT` und `BOOL` ausgeben. `TEXT` macht daraus Zeichenketten, und `"0"` ist in JavaScript wahr.
-- Nach jeder Änderung an der YAML: `ddev exec composer check:blocks`, dann `ddev exec build/deploy.sh`.
-- Fehlt ein Element auf der Website, steht der Grund in `cms/var/log`.
-- Felder, die `PageTsConfig/content-types.tsconfig` abschaltet (etwa `date`), fehlen auch in eigenen Elementen mit `useExistingField`. Dann die Zeile dort löschen.
-- Eigene Datensätze (`RecordTypes`, `Configuration/TCA`) sieht die Redaktion erst nach einem Eintrag in `Configuration/Editors.yaml` des Pakets: `tables`, oder `restrictedTables` bei Personendaten oder einer anderen Rolle.
+- TypoScript and PHP use the column name with its prefix (`starter_teaser_field`), the backend preview in Fluid uses the name from the YAML (`{data.field}`). With `useExistingField` both are the same.
+- A single image needs `relationship: oneToOne`. With `maxitems: 1` a list still arrives.
+- In Fluid an empty link field is an object and therefore true. Check `{data.link.url}`.
+- In TypoScript, output only what the component needs. `parseFunc` needs `if.isTrue.field`, otherwise there is a deprecation for empty text.
+- Output numbers and boolean values with `INT`, `FLOAT` and `BOOL`. `TEXT` turns them into strings, and `"0"` is true in JavaScript.
+- After every change to the YAML: `ddev exec composer check:blocks`, then `ddev exec build/deploy.sh`.
+- If an element is missing on the website, the reason is in `cms/var/log`.
+- Fields that `PageTsConfig/content-types.tsconfig` disables (such as `date`) are also missing in your own elements with `useExistingField`. Delete the line there in that case.
+- Editors only see your own records (`RecordTypes`, `Configuration/TCA`) after an entry in the package's `Configuration/Editors.yaml`: `tables`, or `restrictedTables` for personal data or another role.
 
-## Seitentypen
+## Page types
 
-- Das Formular zeigt `media` und `categories` nur, wenn beide in der YAML stehen. Beispieldaten füllen sie auch ohne, die Redaktion kann es nicht: `- { identifier: media, useExistingField: true }`.
-- Gehört der Typ ins Menü? Wenn nicht (Artikel): `TCAdefaults.pages.nav_hide.types.1700000001 = 1` in `PageTsConfig/`, nicht nur in den Beispieldaten.
-- `media` gibt EXT:headless schon aus. Eigene Felder und Themen brauchen TypoScript:
+- The form only shows `media` and `categories` if both are in the YAML. Example data fills them without it, editors cannot: `- { identifier: media, useExistingField: true }`.
+- Does the type belong in the menu? If not (articles): `TCAdefaults.pages.nav_hide.types.1700000001 = 1` in `PageTsConfig/`, not only in the example data.
+- EXT:headless already outputs `media`. Your own fields and topics need TypoScript:
 
 ```typoscript
 [traverse(page, "doktype") == 1700000001]
