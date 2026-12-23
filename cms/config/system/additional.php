@@ -53,7 +53,10 @@ defined('TYPO3') or die();
     // The website is such a proxy as well. Without this all visitors would share one IP address, and with it every rate limit.
     if ($env('TYPO3_REVERSE_PROXY_IP') !== '') {
         $configuration['SYS']['reverseProxyIP'] = $env('TYPO3_REVERSE_PROXY_IP');
-        $configuration['SYS']['reverseProxySSL'] = $env('TYPO3_REVERSE_PROXY_IP');
+        // Over plain HTTP TYPO3 would take every request for HTTPS, find no matching site and answer 404.
+        if (str_starts_with($env('TYPO3_BASE_URL'), 'https://')) {
+            $configuration['SYS']['reverseProxySSL'] = $env('TYPO3_REVERSE_PROXY_IP');
+        }
         $configuration['SYS']['reverseProxyHeaderMultiValue'] = 'last';
     }
 

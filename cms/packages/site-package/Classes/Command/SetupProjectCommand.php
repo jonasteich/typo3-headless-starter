@@ -42,9 +42,15 @@ final class SetupProjectCommand extends Command
 
         $io->writeln($this->rootPage->create() ? 'Homepage created' : 'Homepage exists');
         $added = $this->editorPermissions->grant();
-        $io->writeln(sprintf('Group "%s": %d permissions added', EditorPermissions::GROUP, $added));
+        if ($added !== null) {
+            $io->writeln(sprintf('Group "%s": %d permissions added', EditorPermissions::GROUP, $added));
+        }
         if ($input->getOption('example')) {
             $io->writeln($this->examplePages->create() ? 'Example pages created' : 'Example pages exist');
+        }
+        // No reason to stop a deployment, but nobody would notice otherwise.
+        foreach ($this->editorPermissions->findOpenDecisions() as $message) {
+            $io->writeln('<comment>TODO</comment> ' . $message);
         }
         return Command::SUCCESS;
     }

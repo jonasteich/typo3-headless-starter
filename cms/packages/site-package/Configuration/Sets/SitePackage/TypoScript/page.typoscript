@@ -2,6 +2,15 @@
 # Its page object lets browsers keep the answer for a year, editors could not change anything then.
 page.config.sendCacheHeaders = 0
 
+config {
+  # EXT:headless leaves out an element that fails, the reason is in var/log. The Core does this in Production only,
+  # elsewhere one element would cost the whole page.
+  contentObjectExceptionHandler = 1
+
+  # A plugin whose record is missing, hidden or not translated: 404 instead of 500
+  tx_extbase.mvc.showPageNotFoundIfTargetNotFoundException = 1
+}
+
 page {
   meta.description.field = description
 

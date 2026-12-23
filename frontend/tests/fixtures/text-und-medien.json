@@ -1,5 +1,5 @@
 {
-    "id": 5,
+    "id": 1,
     "type": "Standard",
     "slug": "/text-und-medien",
     "media": [],
@@ -52,7 +52,7 @@
     "content": {
         "colPos0": [
             {
-                "id": 5,
+                "id": 1,
                 "type": "header",
                 "colPos": 0,
                 "appearance": {
@@ -70,7 +70,7 @@
                 }
             },
             {
-                "id": 6,
+                "id": 2,
                 "type": "text",
                 "colPos": 0,
                 "appearance": {
@@ -89,7 +89,7 @@
                 }
             },
             {
-                "id": 7,
+                "id": 3,
                 "type": "textmedia",
                 "colPos": 0,
                 "appearance": {
@@ -162,7 +162,7 @@
                 }
             },
             {
-                "id": 8,
+                "id": 4,
                 "type": "bullets",
                 "colPos": 0,
                 "appearance": {
@@ -185,7 +185,7 @@
                 }
             },
             {
-                "id": 9,
+                "id": 5,
                 "type": "table",
                 "colPos": 0,
                 "appearance": {
@@ -218,7 +218,7 @@
                 }
             },
             {
-                "id": 10,
+                "id": 6,
                 "type": "uploads",
                 "colPos": 0,
                 "appearance": {
@@ -270,7 +270,7 @@
                 }
             },
             {
-                "id": 11,
+                "id": 7,
                 "type": "menu_subpages",
                 "colPos": 0,
                 "appearance": {
@@ -308,7 +308,7 @@
                 }
             },
             {
-                "id": 12,
+                "id": 8,
                 "type": "shortcut",
                 "colPos": 0,
                 "appearance": {
@@ -320,7 +320,7 @@
                 "content": {
                     "shortcut": [
                         {
-                            "id": 2,
+                            "id": 9,
                             "type": "starter_teaser",
                             "colPos": 0,
                             "appearance": {

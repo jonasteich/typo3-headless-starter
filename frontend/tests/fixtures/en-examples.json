@@ -1,5 +1,5 @@
 {
-    "id": 3,
+    "id": 1,
     "type": "Standard",
     "slug": "/examples",
     "media": [],
@@ -99,7 +99,7 @@
                     "bodytext": "<p>Text with <strong>emphasis</strong>.</p>",
                     "image": {
                         "url": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp",
-                        "alternative": "[Translate to English:] Farbige Flächen als Platzhalter",
+                        "alternative": "Coloured areas as a placeholder",
                         "width": 1200,
                         "height": 800,
                         "urlSmall": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp"

@@ -41,6 +41,7 @@ return [
         'disableNoCacheParameter' => true,
     ],
     'GFX' => [
+        'imagefile_ext' => 'gif,jpg,jpeg,png,webp,avif,svg',
         'processor' => 'ImageMagick',
         'processor_enabled' => true,
         'processor_path' => '/usr/bin/',

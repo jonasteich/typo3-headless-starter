@@ -11,6 +11,8 @@ fields:
     type: File
     allowed: common-image-types
     relationship: oneToOne
+    behaviour:
+      allowLanguageSynchronization: true
   - identifier: link
     type: Link
     allowedTypes: [page, url, file, email]

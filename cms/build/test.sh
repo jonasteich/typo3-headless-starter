@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Functional tests. The testing framework gives every class its own installation and database, so each one
+# runs in its own process. With arguments, a single process passes them on to PHPUnit.
+#
+#   composer test                          everything
+#   composer test -- --filter teaser       some tests, also takes the path of a file
+#   UPDATE_FIXTURES=1 composer test        writes the JSON the tests of the website use
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+run() {
+    vendor/bin/phpunit -c build/phpunit/FunctionalTests.xml --cache-directory "var/cache/phpunit-functional/${1:-single}" "${@:2}"
+}
+run_class() {
+    local name output
+    name=$(sed 's#^packages/##; s#/Tests/Functional/#: #; s#\.php$##' <<< "$1")
+    SECONDS=0
+    if output=$(run "$(tr -c 'a-zA-Z0-9\n' _ <<< "$1")" "$1" 2>&1); then
+        echo "ok     ${SECONDS}s $name"
+    else
+        printf '%s\n\nFAILED %ss %s\n' "$output" "$SECONDS" "$name"
+        return 1
+    fi
+}
+export -f run run_class
+
+status=0
+if [ $# -gt 0 ]; then
+    run single "$@" || status=$?
+else
+    # The longest first, so that no process waits for it at the end.
+    find packages/*/Tests/Functional -name '*Test.php' -printf '%s %p\n' | sort -rn | cut -d' ' -f2- \
+        | xargs -P "$(nproc)" -I{} bash -c 'run_class "$1"' _ {} || status=1
+    [ $status = 0 ] || echo "Some tests failed, search above for FAILED. Repeat one: composer test -- --filter <name of the test>"
+fi
+if [ -n "${UPDATE_FIXTURES:-}" ]; then
+    echo "Read every change to the fixtures, each one reaches the website: git diff frontend/tests/fixtures"
+fi
+exit $status

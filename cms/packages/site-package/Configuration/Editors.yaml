@@ -1,0 +1,11 @@
+# What the group "Editor" may use besides the content blocks and page types of the project. Every package
+# can have this file. "project:setup" names tables without a decision.
+
+# Tables every editor may read and change
+tables: []
+
+# Tables with personal data or for another role. Editors cannot even read them.
+restrictedTables: []
+
+# Elements the website supports, but the Core leaves out for its group
+contentTypes: [menu_subpages]

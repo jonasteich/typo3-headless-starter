@@ -5,10 +5,28 @@ TCEFORM.tt_content.CType.removeItems := addToList(menu_abstract, menu_categorize
 TCEFORM.tt_content.CType.removeItems := addToList(menu_pages, menu_recently_updated, menu_related_pages, menu_section)
 TCEFORM.tt_content.CType.removeItems := addToList(menu_section_pages, menu_sitemap, menu_sitemap_pages)
 
-# The website ignores these fields.
+# The website ignores these fields. Remove a line when a component uses the field.
 TCEFORM.tt_content {
   layout.disabled = 1
   frame_class.disabled = 1
   space_before_class.disabled = 1
   space_after_class.disabled = 1
+  date.disabled = 1
+  sectionIndex.disabled = 1
+  linkToTop.disabled = 1
+  image_zoom.disabled = 1
+  imageborder.disabled = 1
+  table_class.disabled = 1
+  uploads_type.disabled = 1
+
+  # The title of the page is the only h1. The labels of the Core say "Layout 2".
+  header_layout {
+    removeItems = 1
+    altLabels {
+      2 = H2
+      3 = H3
+      4 = H4
+      5 = H5
+    }
+  }
 }

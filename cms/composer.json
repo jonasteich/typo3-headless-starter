@@ -87,10 +87,12 @@
       "rector process --no-progress-bar",
       "php-cs-fixer fix"
     ],
-    "test:functional": "phpunit -c build/phpunit/FunctionalTests.xml"
+    "test": "@test:functional",
+    "test:functional": "build/test.sh"
   },
   "scripts-descriptions": {
     "check": "Run every static check and the functional tests",
-    "fix": "Apply Rector rules and the coding standard"
+    "fix": "Apply Rector rules and the coding standard",
+    "test": "Run the functional tests in parallel, or some of them: composer test -- --filter <name>"
   }
 }

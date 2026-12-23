@@ -32,9 +32,12 @@ final readonly class ExamplePages
             return false;
         }
         $rootPageId = $this->siteFinder->getSiteByIdentifier('main')->getRootPageId();
-        $image = $this->importImage();
-        $examples = $this->createContentBlocks($rootPageId, $image);
-        $this->createCoreElements($examples, $image);
+        // All or nothing: the next run would take half of the pages for all of them.
+        $this->connectionPool->getConnectionForTable('pages')->transactional(function () use ($rootPageId): void {
+            $image = $this->importImage();
+            $examples = $this->createContentBlocks($rootPageId, $image);
+            $this->createCoreElements($examples, $image);
+        });
         return true;
     }
 
@@ -85,6 +88,9 @@ final readonly class ExamplePages
         ]]]);
         $minimal = $this->writer->localize('tt_content', $uids['NEWminimal'], self::ENGLISH);
         $full = $this->writer->localize('tt_content', $uids['NEWfull'], self::ENGLISH);
+        $translatedImage = $this->connectionPool->getConnectionForTable('sys_file_reference')
+            ->select(['uid'], 'sys_file_reference', ['tablenames' => 'tt_content', 'uid_foreign' => $full, 'deleted' => 0])
+            ->fetchOne();
         $this->writer->write([
             'tt_content' => [
                 $minimal => ['header' => 'Teaser with required fields only', 'hidden' => 0],
@@ -95,6 +101,7 @@ final readonly class ExamplePages
                     'hidden' => 0,
                 ],
             ],
+            'sys_file_reference' => [(int)$translatedImage => ['alternative' => 'Coloured areas as a placeholder']],
         ]);
         return $uids;
     }
