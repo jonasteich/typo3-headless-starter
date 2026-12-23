@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { T3File } from '@t3headless/nuxt-typo3'
+import type { MediaFile } from '~/types/typo3'
 
-defineProps<{ file: T3File }>()
+defineProps<{ file: MediaFile }>()
 </script>
 
 <template>

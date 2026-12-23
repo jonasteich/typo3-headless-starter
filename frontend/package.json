@@ -11,7 +11,7 @@
     "postinstall": "nuxt prepare",
     "check": "npm run lint && npm run typecheck && npm run build && npm run test",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck && node tests/check-fixtures.mjs",
     "test": "vitest run"
   },
   "dependencies": {

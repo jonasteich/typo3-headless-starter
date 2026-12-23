@@ -31,7 +31,7 @@ useHead({
           </li>
         </ul>
       </nav>
-      <nav v-if="languages.length" :aria-label="labels.language">
+      <nav v-if="languages.length > 1" :aria-label="labels.language">
         <ul class="menu">
           <li v-for="language in languages" :key="language.languageId">
             <NuxtLink

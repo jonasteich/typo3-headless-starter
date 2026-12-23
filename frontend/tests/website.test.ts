@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fixture, startWebsite } from './website'
+import { collectTexts, fixture, startWebsite, toText } from './website'
 
 let website: Awaited<ReturnType<typeof startWebsite>>
 beforeAll(async () => {
@@ -9,40 +9,42 @@ beforeAll(async () => {
 beforeEach(() => website.reset())
 afterAll(() => website?.stop())
 
+const pages = readdirSync(new URL('fixtures', import.meta.url)).map(file => file.replace('.json', '')).filter(name => fixture(name).slug)
+
 describe('pages', () => {
-  it('shows every content block with all and with only the required fields', async () => {
+  // New fixtures are part of this without any change here.
+  it.each(pages)('shows everything in the answer %s', async (name) => {
+    const page = fixture(name)
+    website.answer(page.slug, { body: page })
+    const response = await website.get(page.slug)
+    const html = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(website.log()).toBe('')
+    expect(html.match(/<h1[\s>]/g), 'headings of the first level').toHaveLength(1)
+    // Values no template expected: objects, lists, missing or invalid ones.
+    const text = toText(html)
+    expect(text).not.toMatch(/\[object|\bundefined\b|\bNaN\b|Invalid Date|\[ ?"|\{ ?"/)
+    const attributes = toText(html, true)
+    expect(collectTexts(page.content).filter(expected => !text.includes(expected) && !attributes.includes(expected)), 'texts of the answer that are missing on the page').toEqual([])
+  })
+
+  it('shows no empty markup for a content block with only the required fields', async () => {
     website.answer('/beispiele', { body: fixture('beispiele') })
     const html = await (await website.get('/beispiele')).text()
 
-    expect(html).toContain('<h1 tabindex="-1">Beispiele</h1>')
-    expect(html).toContain('<p>Text mit <strong>Hervorhebung</strong>.</p>')
-    expect(html).toContain('alt="Farbige Flächen als Platzhalter"')
-    expect(html).toMatch(/<a href="\/"[^>]*>(<!--.*?-->)?Zur Startseite/)
-    const minimal = /<div id="c1">.*?<\/section>/.exec(html)?.[0]
+    const minimal = /<div id="c1".*?<\/section>/.exec(html)?.[0]
     expect(minimal).toContain('Teaser nur mit Pflichtfeldern')
     expect(minimal).not.toMatch(/<(img|p|a)\b/)
-    expect(website.log()).toBe('')
   })
 
-  it('shows every element of the Core', async () => {
-    website.answer('/text-und-medien', { body: fixture('text-und-medien') })
-    const html = await (await website.get('/text-und-medien')).text()
+  it('has a component for every element editors can choose', async () => {
+    const page = fixture('beispiele')
+    page.content.colPos0 = (fixture('content-types') as string[]).map((type, index) => ({ id: index + 1, type, content: {} }))
+    website.answer('/beispiele', { body: page })
+    await website.get('/beispiele')
 
-    for (const text of ['Überschrift', 'Unterzeile', 'Neben einem Bild.', '<li>Zwei</li>', 'Öffnungszeiten', '<td>9 Uhr</td>', 'Beispieldatei', 'Teaser mit allen Feldern']) {
-      expect(html).toContain(text)
-    }
-    expect(html.match(/<h1/g)).toHaveLength(1)
-    expect(website.log()).toBe('')
-  })
-
-  it.each(fixture('content-types') as string[])('has a component for %s, which editors can choose', (type) => {
-    const file = `T3Ce${type.split('_').map(part => part[0]!.toUpperCase() + part.slice(1)).join('')}`
-    const module = new URL('../node_modules/@t3headless/nuxt-typo3/dist/runtime/components/', import.meta.url)
-    // Directory and file do not have the same name for all of them.
-    const found = existsSync(new URL(`../app/components/typo3/${file}.vue`, import.meta.url))
-      || existsSync(new URL(`${file}/${file}.vue`, module))
-      || existsSync(new URL(`${file}s/${file}.vue`, module))
-    expect(found, `${file}.vue`).toBe(true)
+    expect(website.log()).not.toContain('does not exist')
   })
 
   it('writes title, description and addresses for search engines', async () => {
@@ -61,6 +63,16 @@ describe('pages', () => {
 
     expect(html).toMatch(/<html[^>]* lang="en"/)
     expect(html).toContain('aria-label="Main menu"')
+  })
+
+  it('does not link languages without a translation', async () => {
+    const page = fixture('beispiele')
+    page.i18n[1].available = 0
+    website.answer('/beispiele', { body: page })
+    const html = await (await website.get('/beispiele')).text()
+
+    expect(html).not.toContain('aria-label="Sprache"')
+    expect(html).not.toContain('>English<')
   })
 
   it('marks hidden pages, which only editors receive', async () => {
@@ -133,6 +145,27 @@ describe('requests to TYPO3', () => {
     expect(website.requests.map(({ url }) => url).sort()).toEqual(['/?type=834', '/beispiele'])
   })
 
+  it('asks for page and navigation at the same time', async () => {
+    website.answer('/?type=834', { body: fixture('initial-data'), after: '/beispiele' })
+    website.answer('/beispiele', { body: fixture('beispiele') })
+
+    expect((await website.get('/beispiele')).status).toBe(200)
+  })
+
+  it('asks once if TYPO3 does not answer', async () => {
+    for (const path of ['/?type=834', '/beispiele']) website.answer(path, {})
+    const response = await website.get('/beispiele')
+
+    expect(response.status).toBe(503)
+    expect(await response.text()).toContain('Es ist ein Fehler aufgetreten')
+    expect(website.requests.map(({ url }) => url).sort()).toEqual(['/?type=834', '/beispiele'])
+
+    website.requests.length = 0
+    website.answer('/fileadmin/plan.pdf', {})
+    expect((await website.get('/fileadmin/plan.pdf')).status).toBe(503)
+    expect(website.requests).toHaveLength(1)
+  })
+
   it('removes parameters TYPO3 does not know and keeps those of plugins', async () => {
     website.answer('/beispiele?tx_news%5Bpage%5D=2&cHash=abc', { body: fixture('beispiele') })
     const response = await website.get('/beispiele?utm_source=mail&tx_news[page]=2&cHash=abc&id=5')
@@ -167,6 +200,75 @@ describe('requests to TYPO3', () => {
     expect(response.headers.get('etag')).toBe('"1"')
     expect(response.headers.get('content-security-policy')).toContain('sandbox')
   })
+
+  const toLogin = { redirectUrl: '/anmelden', statusCode: 303 }
+  it.each([
+    ['JSON', { body: toLogin }, '/anmelden', 303],
+    ['JSON with the address of TYPO3', { body: { ...toLogin, redirectUrl: 'https://cms.example.com/anmelden?a=1' } }, '/anmelden?a=1', 303],
+    ['a header', { status: 307, headers: { location: 'https://cms.example.com/neu.pdf' }, body: '' }, '/neu.pdf', 307],
+  ])('redirects from a file, which TYPO3 tells with %s', async (_, answer, location, status) => {
+    website.answer('/fileadmin/rechnung.pdf', answer)
+    const response = await website.get('/fileadmin/rechnung.pdf')
+
+    expect(response.status).toBe(status)
+    expect(response.headers.get('location')).toBe(location)
+  })
+
+  it.each(['https://other.example.com/', '//other.example.com/', 'https://cms.example.com//other.example.com/', '/\\other.example.com/', 'javascript:alert(1)'])('does not redirect from a file to %s', async (redirectUrl) => {
+    website.answer('/fileadmin/rechnung.pdf', { body: { redirectUrl, statusCode: 303 } })
+    const { headers } = await website.get('/fileadmin/rechnung.pdf')
+
+    expect(headers.get('location') ?? '/').toMatch(/^\/(?!\/)/)
+  })
+})
+
+describe('forms', () => {
+  const path = '/kontakt?tx_form_formframework%5Baction%5D=perform&cHash=abc'
+  const cookies = ['typo3nonce_abc=1; Path=/; HttpOnly', 'fe_typo_user=2; Path=/; HttpOnly']
+
+  // Without them, TYPO3 rejects the login in every browser, but not with curl against TYPO3 itself.
+  it.each(['', '/api/typo3'])('receive the cookies for their token with the page %s', async (prefix) => {
+    website.answer('/kontakt', { body: fixture('beispiele'), headers: { 'set-cookie': cookies } })
+    const response = await website.get(`${prefix}/kontakt`)
+
+    expect(response.headers.getSetCookie()).toEqual(cookies)
+  })
+
+  it('reach TYPO3 with files and cookies, and the answer comes back with its cookies', async () => {
+    website.answer(path, { body: fixture('beispiele'), headers: { 'set-cookie': cookies } })
+    const form = new FormData()
+    form.set('tx_form_formframework[contact][message]', 'Grüße')
+    form.set('file', new File(['content'], 'plan.pdf', { type: 'application/pdf' }))
+    const response = await website.post(path, form, { cookie: 'typo3nonce_abc=1' })
+
+    expect(await response.json()).toMatchObject({ title: 'Beispiele' })
+    expect(response.headers.getSetCookie()).toEqual(cookies)
+    const [request] = website.requests
+    expect(request).toMatchObject({ url: path, method: 'POST', headers: { cookie: 'typo3nonce_abc=1' } })
+    expect(request!.headers['x-forwarded-for']).toBeTruthy()
+    expect(request!.body).toMatch(/name="tx_form_formframework\[contact\]\[message\]"\s+Grüße/)
+    expect(request!.body).toMatch(/filename="plan.pdf"[^]*content/)
+  })
+
+  it.each([
+    ['a header', { status: 303, headers: { location: 'https://cms.example.com/danke' }, body: '' }],
+    ['JSON', { body: { redirectUrl: 'https://cms.example.com/danke', statusCode: 303 } }],
+  ])('come back with the path of a redirect, which TYPO3 tells with %s', async (_, answer) => {
+    website.answer(path, answer)
+    expect(await (await website.post(path, new FormData())).json()).toEqual({ redirectUrl: '/danke', statusCode: 303 })
+  })
+
+  it.each([
+    ['from another website', new FormData(), { origin: 'https://other.example.com' }, 403],
+    ['from an unknown website', new FormData(), { origin: 'null' }, 403],
+    ['in another format', '{}', { 'content-type': 'application/json' }, 415],
+    ['that is too large', 'a'.repeat(17 * 1024 * 1024), { 'content-type': 'application/x-www-form-urlencoded' }, 413],
+  ])('are refused %s', async (_, body, headers, status) => {
+    website.answer(path, { body: fixture('beispiele') })
+
+    expect((await website.post(path, body, headers)).status).toBe(status)
+    expect(website.requests).toEqual([])
+  })
 })
 
 describe('answers to visitors', () => {
@@ -177,6 +279,14 @@ describe('answers to visitors', () => {
     }
     const policy = (await website.get('/beispiele')).headers.get('content-security-policy')
     expect(policy).toContain("frame-ancestors 'self' https://cms.example.com;")
+  })
+
+  it.each(['fe_typo_user=1', 'be_typo_user=1'])('do not come back with the back button after the logout (%s)', async (cookie) => {
+    website.answer('/beispiele', { body: fixture('beispiele') })
+    website.answer('/fileadmin/rechnung.pdf', { type: 'application/pdf', body: 'PDF', headers: { 'cache-control': 'max-age=3600' } })
+    for (const path of ['/beispiele', '/api/typo3/beispiele', '/fileadmin/rechnung.pdf']) {
+      expect((await website.get(path, { cookie })).headers.get('cache-control')).toBe('private, no-store')
+    }
   })
 
   it('contain no address of TYPO3', async () => {

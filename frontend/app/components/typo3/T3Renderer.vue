@@ -6,7 +6,7 @@ defineProps<{ content?: Element[] }>()
 
 <template>
   <div>
-    <div v-for="element in content" :id="`c${element.id}`" :key="element.id">
+    <div v-for="element in content" :id="`c${element.id}`" :key="element.id" class="element">
       <ContentElement :element="element" />
     </div>
   </div>

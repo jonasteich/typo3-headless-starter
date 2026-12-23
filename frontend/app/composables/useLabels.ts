@@ -2,6 +2,8 @@ const LABELS = {
   de: {
     error: 'Es ist ein Fehler aufgetreten',
     errorText: 'Bitte versuchen Sie es später noch einmal.',
+    formFailed: 'Das Senden hat nicht geklappt. Ihre Eingaben sind noch da, bitte versuchen Sie es noch einmal.',
+    formTooLarge: 'Die Dateien sind zusammen zu groß.',
     home: 'Zur Startseite',
     language: 'Sprache',
     mainMenu: 'Hauptmenü',
@@ -15,6 +17,8 @@ const LABELS = {
   en: {
     error: 'An error has occurred',
     errorText: 'Please try again later.',
+    formFailed: 'Sending did not work. Your entries are still here, please try again.',
+    formTooLarge: 'The files are too large in total.',
     home: 'To the homepage',
     language: 'Language',
     mainMenu: 'Main menu',

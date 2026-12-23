@@ -1,5 +1,12 @@
 <script setup lang="ts">
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
+
 const nuxtApp = useNuxtApp()
+
+/** Parameters of plugins, such as the page of a list, change the page. Those of the website do not. */
+function getPageKey({ path, query }: RouteLocationNormalizedLoaded): string {
+  return path + JSON.stringify(Object.entries(query).filter(([name]) => name.startsWith('tx_')))
+}
 
 // A new page starts at its heading, for the keyboard and for screen readers.
 if (import.meta.client) {
@@ -16,7 +23,7 @@ if (import.meta.client) {
     <NuxtRouteAnnouncer />
     <NuxtLoadingIndicator color="var(--accent)" />
     <NuxtLayout>
-      <NuxtPage />
+      <NuxtPage :page-key="getPageKey" />
     </NuxtLayout>
   </div>
 </template>

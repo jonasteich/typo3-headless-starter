@@ -11,14 +11,34 @@ export default defineEventHandler(async (event) => {
 
   const response = await requestCms(event, event.path, '*/*')
   if (response.status >= 400) throw createError({ statusCode: response.status, statusMessage: response.statusText })
+  const redirect = await getRedirect(response)
+  if (redirect) {
+    const path = toWebsitePath(event, redirect.location)
+    if (!path) {
+      console.error('[cms] file redirects to another website', pathname, redirect.location)
+      throw createError({ statusCode: 502, statusMessage: 'Bad Gateway' })
+    }
+    setResponseHeader(event, 'cache-control', getCacheControl(event))
+    return sendRedirect(event, path, redirect.status)
+  }
   const headers = new Headers({ 'x-content-type-options': 'nosniff' })
   for (const name of RETURNED) {
     const value = response.headers.get(name)
     if (value) headers.set(name, value)
   }
+  if (getCacheControl(event).includes('no-store')) headers.set('cache-control', getCacheControl(event))
   // Uploaded files that could run scripts must not do so with the rights of the website.
   if (/svg|html|xml/.test(headers.get('content-type') ?? '') && FILES.test(pathname)) {
     headers.set('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
   }
   return new Response(response.body, { status: response.status, headers })
 })
+
+/** For example from a protected file to the login. EXT:headless writes the redirect into JSON, with status 200. */
+async function getRedirect(response: Response): Promise<{ location: string, status: number } | null> {
+  const location = response.headers.get('location')
+  if (location) return { location, status: response.status }
+  if (response.status !== 200 || !response.headers.get('content-type')?.startsWith('application/json')) return null
+  const json = await response.clone().json().catch(() => null)
+  return typeof json?.redirectUrl === 'string' ? { location: json.redirectUrl, status: json.statusCode ?? 303 } : null
+}

@@ -14,6 +14,7 @@ export default defineComponent({
 
   setup(props) {
     const { id, type } = props.element
+    provide(ELEMENT, props.element)
     const name = `T3Ce${type.replace(/(?:^|[_-])(\w)/g, (_, letter: string) => letter.toUpperCase())}`
     const component = resolveDynamicComponent(name) as Component | string
     const failed = ref(false)

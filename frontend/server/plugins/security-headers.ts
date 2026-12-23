@@ -4,8 +4,7 @@ import { randomBytes } from 'node:crypto'
 export default defineNitroPlugin((nitro) => {
   nitro.hooks.hook('render:html', (html, { event }) => {
     setResponseHeaders(event, {
-      // Pages differ for editors. TYPO3 caches, the browser asks.
-      'cache-control': 'private, no-cache',
+      'cache-control': getCacheControl(event),
       'permissions-policy': 'camera=(), geolocation=(), microphone=()',
       'referrer-policy': 'strict-origin-when-cross-origin',
       'x-content-type-options': 'nosniff',

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { T3File } from '@t3headless/nuxt-typo3'
+import type { MediaFile } from '~/types/typo3'
 
 /** Nothing is requested from the provider before the visitor agrees. */
-const { file } = defineProps<{ file: T3File }>()
+const { file } = defineProps<{ file: MediaFile }>()
 const labels = useLabels()
 const loaded = ref(false)
 const src = computed(() => decodeEntities(file.publicUrl).replace('//www.youtube.com/', '//www.youtube-nocookie.com/'))
