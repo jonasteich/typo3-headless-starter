@@ -1,47 +1,47 @@
-# Entscheidungen
+# Decisions
 
-Neue Einträge oben. Jeder Eintrag sagt, was es schon gibt und warum das nicht reicht.
+New entries at the top. Every entry says what already exists and why that is not enough.
 
-## Git-Hooks ohne Werkzeug wie Husky
+## Git hooks without a tool such as Husky
 
-Claude Code kennt eigene Hooks, sie wirken aber nur, wenn die Sitzung im Projektordner beginnt. Git führt `.githooks` immer aus, `ddev setup` aktiviert den Ordner mit `core.hooksPath`. Husky bräuchte Node.js auf dem Rechner und ein `package.json` im Wurzelverzeichnis.
+Claude Code has its own hooks, but they only work if the session starts in the project folder. Git always runs `.githooks`, and `ddev setup` activates the folder with `core.hooksPath`. Husky would need Node.js on the computer and a `package.json` in the root directory.
 
-## Tabellen brauchen eine Entscheidung für die Redaktion
+## Tables need a decision for the editors
 
-Der Core vergibt Rechte je Gruppe, kennt aber keinen Unterschied zwischen Inhalten und Personendaten. Rechte nach Präfix gaben der Redaktion auch Kundendaten. Deshalb nennt `Configuration/Editors.yaml` jedes Pakets seine Tabellen, `project:setup` meldet fehlende.
+The Core grants permissions per group but knows no difference between content and personal data. Permissions by prefix also gave editors customer data. That is why `Configuration/Editors.yaml` of every package names its tables, and `project:setup` reports missing ones.
 
-## Ohne Formulare und Login
+## No forms and no login
 
-EXT:headless kann EXT:form und EXT:felogin als JSON ausgeben, das Nuxt-Modul hat dafür aber keine Komponenten. Vorbereitet ist nur der Weg durch Nuxt für POST, Cookies und Umleitungen. Der Rest kommt dazu, wenn ein Projekt es braucht, siehe Skill `formulare`.
+EXT:headless can output EXT:form and EXT:felogin as JSON, but the Nuxt module has no components for them. Only the path through Nuxt for POST, cookies and redirects is prepared. The rest is added when a project needs it, see the skill `forms`.
 
-## Eigener Weg zu TYPO3 im Nuxt-Server
+## Own path to TYPO3 in the Nuxt server
 
-Das Modul kann TYPO3 direkt aus dem Browser ansprechen. Dann wäre die API öffentlich, bräuchte CORS, und die Vorschau hinge an Cookies fremder Domains. Deshalb leitet `server/middleware` JSON, Dateien und Sitemaps weiter und lässt nur Lesezugriffe auf bekannte Pfade zu. Für viel Last kann ein Webserver Dateien direkt ausliefern.
+The module can talk to TYPO3 directly from the browser. Then the API would be public, would need CORS, and the preview would depend on cookies of foreign domains. That is why `server/middleware` forwards JSON, files and sitemaps and only allows read access to known paths. For heavy load a web server can deliver files directly.
 
-## Eigene Komponenten statt derer des Moduls
+## Own components instead of those of the module
 
-Ersetzt sind nur Komponenten mit Lücken: `T3Renderer` (ein fehlerhaftes Element führt sonst zu Fehler 500), `T3HtmlParser`, `T3Link` und `T3CeUploads` (Links auf Dateien), `T3CeHeader` (zweites `h1`), `MediaYoutube` und `MediaVimeo` (laden ohne Einwilligung). Alles andere kommt aus dem Modul.
+Only components with gaps are replaced: `T3Renderer` (otherwise a faulty element leads to error 500), `T3HtmlParser`, `T3Link` and `T3CeUploads` (links to files), `T3CeHeader` (second `h1`), `MediaYoutube` and `MediaVimeo` (load without consent). Everything else comes from the module.
 
-## Content Security Policy ohne `nuxt-security`
+## Content Security Policy without `nuxt-security`
 
-Das Modul setzt viele weitere Vorgaben, die erst wieder abgeschaltet werden müssten, und die Adresse des Backends steht erst zur Laufzeit fest. Die Regel in `server/plugins/security-headers.ts` ist kürzer als diese Konfiguration.
+The module sets many further policies that would first have to be switched off again, and the address of the backend is only known at runtime. The rule in `server/plugins/security-headers.ts` is shorter than that configuration.
 
-## Vertrag über gemeinsame Testdaten
+## Contract through shared test data
 
-EXT:headless liefert kein Schema. Deshalb schreibt `ContractTest.php` echte Antworten nach `frontend/tests/fixtures`, und die Tests der Website rendern genau diese. Eine Änderung auf einer Seite fällt sofort auf.
+EXT:headless delivers no schema. That is why `ContractTest.php` writes real answers to `frontend/tests/fixtures`, and the tests of the website render exactly these. A change on one side is noticed right away.
 
-## Eigenes Kommando `project:setup`
+## Own command `project:setup`
 
-`setup:begroups:default` legt die Gruppe `Editor` an, kennt aber die Content Blocks des Projekts nicht. `typo3 setup --create-site` würde die eigene Site-Konfiguration überschreiben. Deshalb ergänzt das Kommando Startseite und Rechte.
+`setup:begroups:default` creates the group `Editor` but does not know the Content Blocks of the project. `typo3 setup --create-site` would overwrite the project's own site configuration. That is why the command adds the root page and permissions.
 
-## Content Blocks statt handgeschriebener TCA
+## Content Blocks instead of handwritten TCA
 
-Der Core kann eigene Elemente über TCA und SQL. Content Blocks bündeln das je Element in einem Ordner. Für die JSON-Ausgabe bleibt je Element eine TypoScript-Datei nötig.
+The Core can do custom elements through TCA and SQL. Content Blocks bundle that per element in one folder. For the JSON output, one TypoScript file per element is still needed.
 
-## Nuxt mit `@t3headless/nuxt-typo3`
+## Nuxt with `@t3headless/nuxt-typo3`
 
-Das Modul stammt aus dem Projekt von EXT:headless und wird mit ihm gepflegt. Für React gibt es nichts Vergleichbares. Es übernimmt Routing, Sprachen, Navigation und die Elemente des Core.
+The module comes from the EXT:headless project and is maintained with it. There is nothing comparable for React. It takes care of routing, languages, navigation and the elements of the Core.
 
 ## Headless
 
-Lohnt sich, wenn Inhalte auch in andere Kanäle gehen oder die Oberfläche eine Anwendung ist. Für eine reine Website ist TYPO3 mit Fluid weniger Aufwand: Vorschau, Formulare, Login und Suche funktionieren dort ohne zusätzlichen Code.
+Worth it if content also goes into other channels or the interface is an application. For a plain website, TYPO3 with Fluid is less effort: preview, forms, login and search work there without additional code.

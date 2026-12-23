@@ -2,8 +2,8 @@
 # The output becomes part of the conversation, also again after it was summarised.
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
 
-echo 'Projektregeln aktiv: Hooks und Skills dieses Projekts sind geladen.'
-echo 'Wurde das Gespräch zusammengefasst, lade die Skills neu, die du gerade brauchst (fallstricke, abnahme), und lies die Aufgabe noch einmal.'
-[ "$(git config core.hooksPath)" = .githooks ] || echo 'Die Git-Hooks sind nicht aktiv: git config core.hooksPath .githooks'
-[ -d cms/vendor ] || echo 'Das Projekt ist noch nicht eingerichtet: ddev setup'
+echo 'Project rules active: the hooks and skills of this project are loaded.'
+echo 'If the conversation was summarised, reload the skills you need right now (pitfalls, acceptance) and read the task again.'
+[ "$(git config core.hooksPath)" = .githooks ] || echo 'The Git hooks are not active: git config core.hooksPath .githooks'
+[ -d cms/vendor ] || echo 'The project is not set up yet: ddev setup'
 exit 0

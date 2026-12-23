@@ -1,60 +1,60 @@
-**Claude Code muss in diesem Ordner gestartet sein.** Dann hat ein Hook am Anfang der Sitzung „Projektregeln aktiv“ gemeldet. Fehlt die Meldung, wirken Regeln, Skills, Dev Companion und Stop-Hook nicht: Sag das zuerst und empfiehl eine neue Sitzung hier. Sonst Skills und `.claude/rules/` als Datei lesen, `ddev companion` statt MCP nehmen und vor jedem „fertig“ `.claude/hooks/check.sh` starten.
+**Claude Code must be started in this folder.** A hook then reports “Project rules active” at the start of the session. Without that message the rules, skills, Dev Companion and stop hook have no effect: say so first and recommend a new session here. Otherwise read the skills and `.claude/rules/` as files, use `ddev companion` instead of MCP, and run `.claude/hooks/check.sh` before every “done”.
 
-# TYPO3 14 headless mit Nuxt
+# Headless TYPO3 14 with Nuxt
 
-`cms/` ist TYPO3 mit EXT:headless und liefert JSON. `frontend/` ist die Website in Nuxt mit dem Modul `@t3headless/nuxt-typo3`. Der Browser spricht nur mit der Website, sie holt alles von TYPO3. Alles läuft in DDEV. `ddev exec` startet in `cms/`. `ddev composer …` verschluckt bei Fehlern die Ausgabe, deshalb `ddev exec composer …`.
+`cms/` is TYPO3 with EXT:headless and delivers JSON. `frontend/` is the website in Nuxt with the module `@t3headless/nuxt-typo3`. The browser only talks to the website, which fetches everything from TYPO3. Everything runs in DDEV. `ddev exec` starts in `cms/`. `ddev composer …` swallows the output on errors, so use `ddev exec composer …`.
 
-## Befehle
+## Commands
 
-- `ddev setup`: leere Datenbank einrichten, mit Beispielseiten und den Konten `admin` und `editor`
-- `ddev check`: alles außer Browsertests, mit `cms` oder `frontend` nur eine Seite, mit `--quick` ohne Tests
-- `ddev e2e`: Browsertests, mit Dateiname nur diese
-- `ddev exec composer test -- --filter <Name>`: einzelne Tests von TYPO3
-- `ddev exec composer fix`: Rector und Coding Standard anwenden
-- `ddev exec build/deploy.sh`: nach Änderungen an Schema, Content Blocks oder Rechten
-- `ddev typo3 cache:flush`: nach Änderungen an TypoScript
-- `ddev build-frontend`: Website bauen und neu starten, `ddev dev-frontend`: mit Hot Reload
+- `ddev setup`: set up an empty database, with example pages and the accounts `admin` and `editor`
+- `ddev check`: everything except the browser tests, with `cms` or `frontend` only one side, with `--quick` without tests
+- `ddev e2e`: browser tests, with a file name only those
+- `ddev exec composer test -- --filter <name>`: single TYPO3 tests
+- `ddev exec composer fix`: apply Rector and the coding standard
+- `ddev exec build/deploy.sh`: after changes to the schema, Content Blocks or permissions
+- `ddev typo3 cache:flush`: after changes to TypoScript
+- `ddev build-frontend`: build and restart the website, `ddev dev-frontend`: with hot reload
 
-Muster in der Shell immer in Anführungszeichen (`--include='*.php'`), zsh bricht sonst den ganzen Befehl ab.
+Always quote patterns in the shell (`--include='*.php'`), otherwise zsh aborts the whole command.
 
-## So wird hier gebaut
+## How things are built here
 
-Bevor du etwas baust, geh diese Reihenfolge durch und nimm die erste Stufe, die reicht:
+Before you build something, go through this order and take the first level that is enough:
 
-1. Funktion des TYPO3-Core, von EXT:headless oder des Nuxt-Moduls
-2. Konfiguration: Site Set, TypoScript, TSconfig, TCA, `nuxt.config.ts`
-3. gepflegte Extension mit Unterstützung für TYPO3 14 oder gepflegtes Nuxt-Modul
-4. eigener Code
+1. a feature of the TYPO3 Core, EXT:headless or the Nuxt module
+2. configuration: site set, TypoScript, TSconfig, TCA, `nuxt.config.ts`
+3. a maintained extension that supports TYPO3 14, or a maintained Nuxt module
+4. your own code
 
-Stufe 3 und 4 begründest du mit zwei Sätzen in `docs/decisions.md`: was es schon gibt und warum das nicht reicht.
+Justify levels 3 and 4 with two sentences in `docs/decisions.md`: what already exists and why that is not enough.
 
-- Schlage APIs für TYPO3 14 nach, auch vermeintlich bekannte: zuerst über den MCP-Server `typo3-dev-companion`, dann im Quelltext unter `cms/vendor` und `frontend/node_modules/@t3headless`.
-- Skills: `typo3-*` für Inhaltselemente, Module, Tests und Sitepackage, aber sie kennen nur Fluid, die Ausgabe entsteht hier durch TypoScript und Vue. `formulare` vor allem, was Besucher absenden oder nur angemeldet sehen. `fallstricke` vor Code mit Headless, Cache, Zeit, Mails, Webhooks, Slugs oder personenbezogenen Daten.
+- Look up APIs for TYPO3 14, even the ones you think you know: first through the MCP server `typo3-dev-companion`, then in the source under `cms/vendor` and `frontend/node_modules/@t3headless`.
+- Skills: `typo3-*` for content elements, modules, tests and the sitepackage, but they only know Fluid, while the output here comes from TypoScript and Vue. `forms` before anything that visitors submit or only see when logged in. `pitfalls` before code involving headless, caching, time, mails, webhooks, slugs or personal data.
 
-## Eine Funktion nach der anderen
+## One feature after another
 
-1. Kurzer Plan. Jede fachliche Funktion (Veranstaltungen, Portal) ist eine eigene Extension unter `cms/packages`.
-2. Bauen, bis TYPO3, JSON, Vue und Browsertest zusammen laufen. Erst dann committen und die nächste beginnen, nie erst alles in TYPO3.
-3. Skill `abnahme`. Der Abschlussbericht nennt nur, was einen Beleg hat, und zuerst, was offen ist.
+1. A short plan. Every functional feature (events, portal) is its own extension under `cms/packages`.
+2. Build until TYPO3, JSON, Vue and the browser test work together. Only then commit and start the next one, never everything in TYPO3 first.
+3. Skill `acceptance`. The final report only states what has evidence, and names what is open first.
 
-- Lass jeden neuen Test einmal absichtlich scheitern, sonst beweist er nichts.
-- Entferne oder lockere keine Zusicherung, ohne die Ursache zu kennen und Ersatz zu schaffen. Beides steht im Commit.
+- Make every new test fail on purpose once, otherwise it proves nothing.
+- Do not remove or loosen an assertion without knowing the cause and providing a replacement. Both go into the commit.
 
-## Ein neues Inhaltselement
+## A new content element
 
-`starter/teaser` ist das Muster. In dieser Reihenfolge:
+`starter/teaser` is the model. In this order:
 
-1. `ContentBlocks/ContentElements/<name>`: `config.yaml`, `labels.xlf`, `de.labels.xlf`, Icon, Backend-Vorschau
-2. `TypoScript/Elements/<name>.typoscript`: Ausgabe als JSON
-3. `Classes/Setup/ExamplePages.php`: einmal voll, einmal nur mit Pflichtfeldern
-4. `ddev exec build/deploy.sh`, dann `ddev exec 'UPDATE_FIXTURES=1 composer test'` und den Unterschied in `frontend/tests/fixtures` lesen
-5. `app/components/typo3/T3Ce<Name>.vue`. Beispiele im Fixture werden von selbst gerendert, gegen die Typen geprüft und im Backend gespeichert. Ein eigener Test in `frontend/tests/website.test.ts` lohnt sich nur für eigene Logik.
+1. `ContentBlocks/ContentElements/<name>`: `config.yaml`, `labels.xlf`, `de.labels.xlf`, icon, backend preview
+2. `TypoScript/Elements/<name>.typoscript`: output as JSON
+3. `Classes/Setup/ExamplePages.php`: once complete, once with the required fields only
+4. `ddev exec build/deploy.sh`, then `ddev exec 'UPDATE_FIXTURES=1 composer test'` and read the difference in `frontend/tests/fixtures`
+5. `app/components/typo3/T3Ce<Name>.vue`. Examples in the fixture are rendered, checked against the types and saved in the backend automatically. A test of its own in `frontend/tests/website.test.ts` is only worth it for logic of its own.
 
-## Festlegungen
+## Conventions
 
-- Inhaltselemente sind Content Blocks. `project:setup` gibt sie der Gruppe `Editor` frei. Eigene Tabellen brauchen einen Eintrag in `Configuration/Editors.yaml`.
-- Jedes Element, das die Redaktion wählen kann, hat eine Komponente. Andere sind in `PageTsConfig/content-types.tsconfig` gesperrt.
-- Datensätze schreibst du über den DataHandler (`RecordWriter`), nicht direkt in die Datenbank.
-- `cms/config/system/settings.php` enthält Produktionswerte ohne Geheimnisse. Alles je Umgebung steht als Variable in `additional.php` und in `docs/deployment.md`.
-- Rollen, geplante Aufgaben und Webhooks gehören in `project:setup`. Das Kommando läuft bei jedem Deployment und muss wiederholbar sein.
-- Code, Kommentare und Commits auf Englisch, Dokumentation auf Deutsch.
+- Content elements are Content Blocks. `project:setup` allows them for the group `Editor`. Your own tables need an entry in `Configuration/Editors.yaml`.
+- Every element that editors can choose has a component. Others are blocked in `PageTsConfig/content-types.tsconfig`.
+- Write records through the DataHandler (`RecordWriter`), not directly into the database.
+- `cms/config/system/settings.php` holds production values without secrets. Everything that differs per environment is a variable in `additional.php` and in `docs/deployment.md`.
+- Roles, scheduled tasks and webhooks belong in `project:setup`. The command runs on every deployment and has to be repeatable.
+- Code, comments, commits, documentation, rules and skills are in English. German appears only as content and translations: website texts, `de.*.xlf` and example pages.

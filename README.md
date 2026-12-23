@@ -1,108 +1,108 @@
-# TYPO3-Headless-Starter mit Nuxt
+# Headless TYPO3 starter with Nuxt
 
-Ausgangspunkt für Websites mit TYPO3 14.3 LTS als Redaktionssystem und Nuxt 4 als Website: sicher vorkonfiguriert, mit Vorschau, mit Tests und mit Regeln, nach denen Claude Code am Standard von TYPO3, EXT:headless und Nuxt entlang baut.
+A starting point for websites with TYPO3 14.3 LTS as the editorial system and Nuxt 4 as the website: securely preconfigured, with preview, with tests, and with rules that make Claude Code build along the standards of TYPO3, EXT:headless and Nuxt.
 
-Für eine reine Website ohne weitere Kanäle ist der klassische Starter mit Fluid weniger Aufwand.
+For a plain website without further channels, the classic starter with Fluid is less effort.
 
-> **Claude Code immer in diesem Ordner starten**, nicht darüber und nicht in einem leeren Ordner, in den das Projekt erst geklont wird. Regeln, Skills, Dev Companion und Prüfungen lädt es nur beim Start. Woran du merkst, dass sie aktiv sind: [Mit Claude Code arbeiten](#mit-claude-code-arbeiten).
+> **Always start Claude Code in this folder**, not above it and not in an empty folder that the project is only cloned into later. It loads rules, skills, Dev Companion and checks only at startup. How to tell that they are active: [Working with Claude Code](#working-with-claude-code).
 
-## Neues Projekt beginnen
+## Starting a new project
 
-Voraussetzung: [DDEV](https://ddev.com) und Node.js ab Version 22 für die Browsertests.
+Requirements: [DDEV](https://ddev.com) and Node.js 22 or later for the browser tests.
 
-1. Auf GitHub aus dieser Vorlage ein eigenes Repository anlegen: **Use this template**. Fehlt der Knopf, ein leeres Repository anlegen und den Inhalt ohne `.git` hineinkopieren.
-2. Klonen, benennen, einrichten:
+1. Create your own repository on GitHub from this template: **Use this template**. If the button is missing, create an empty repository and copy the contents into it without `.git`.
+2. Clone, name, set up:
 
    ```bash
    git clone git@github.com:acme/acme-website.git && cd acme-website
-   ddev rename acme-website acme ACME Website   # Projektname, Kürzel für Code, Titel. Zeigt, was von Hand bleibt.
-   ddev setup                                   # installiert alles und zeigt die Adressen
-   # Lock-Datei, Importe und Testdaten sortieren sich mit dem neuen Namen anders:
+   ddev rename acme-website acme ACME Website   # project name, vendor prefix for code, title. Shows what is left to do by hand.
+   ddev setup                                   # installs everything and shows the addresses
+   # Lock file, imports and test data sort differently with the new name:
    ddev exec 'composer update --lock && composer fix && UPDATE_FIXTURES=1 composer test'
-   ddev check && ddev e2e                       # alles grün, bevor sich etwas anderes ändert
+   ddev check && ddev e2e                       # everything green before anything else changes
    git add -A && git commit -m "Name the project"
    ```
 
-3. Festlegen, welche Sprachen, Seitentypen, Elemente und Rollen es geben soll.
-4. Claude Code **in diesem Ordner** starten, dem Ordner vertrauen und den ersten Auftrag geben:
+3. Decide which languages, page types, elements and roles there should be.
+4. Start Claude Code **in this folder**, trust the folder and give the first task:
 
-   > Lies `CLAUDE.md` und sag mir, ob die Projektregeln aktiv sind. Wir bauen eine Website für … mit den Sprachen …, den Seitentypen … und den Rollen …. Schreib zuerst nur einen Plan nach `docs/plan.md`: welche Funktionen, in welcher Reihenfolge, was davon TYPO3 schon kann, woran wir jeweils merken, dass sie fertig ist. Danach baust du die erste Funktion vollständig bis zum Browsertest und zeigst sie mir, bevor die nächste beginnt.
+   > Read `CLAUDE.md` and tell me whether the project rules are active. We are building a website for … with the languages …, the page types … and the roles …. First write only a plan to `docs/plan.md`: which features, in which order, what TYPO3 can already do of it, and how we will know that each one is done. Then build the first feature completely up to the browser test and show it to me before the next one begins.
 
-Das Kürzel steckt danach in Spaltennamen der Datenbank. `ddev rename` deshalb vor dem ersten `ddev setup` ausführen.
+The vendor prefix then ends up in database column names. So run `ddev rename` before the first `ddev setup`.
 
-## Bestehendes Projekt einrichten
+## Setting up an existing project
 
 ```bash
-ddev setup            # installiert alles, aktiviert die Git-Hooks und zeigt die Adressen
-ddev local-password   # Passwort der Konten admin und editor
-ddev e2e              # Browsertests, lädt beim ersten Mal Chromium
+ddev setup            # installs everything, activates the Git hooks and shows the addresses
+ddev local-password   # password of the accounts admin and editor
+ddev e2e              # browser tests, downloads Chromium the first time
 ```
 
-| Adresse | Inhalt |
+| Address | Content |
 |---|---|
 | `https://headless-starter.ddev.site` | Website |
 | `https://cms.headless-starter.ddev.site/typo3/` | Backend |
 
-Sperrt das Netz `*.ddev.site`, was viele Router tun, nutzt `ddev setup` auf diesem Rechner `*.localhost`.
+If the network blocks `*.ddev.site`, as many routers do, `ddev setup` uses `*.localhost` on that computer.
 
-Die Website läuft lokal als fertiger Build, so wie später im Betrieb. `ddev build-frontend` baut sie neu, `ddev dev-frontend` startet stattdessen den Entwicklungsmodus mit Hot Reload.
+Locally the website runs as a finished build, as it will later in production. `ddev build-frontend` rebuilds it, `ddev dev-frontend` starts development mode with hot reload instead.
 
-## Wie es zusammenspielt
+## How it fits together
 
 ```
-Browser ──> Nuxt (Website) ──> TYPO3 (JSON, Dateien, Sitemap)
-Redaktion ──────────────────> TYPO3 (Backend)
+Browser ──> Nuxt (website) ──> TYPO3 (JSON, files, sitemap)
+Editors ─────────────────────> TYPO3 (backend)
 ```
 
-1. Die Redaktion pflegt Seiten wie gewohnt. EXT:headless gibt sie als JSON aus, TypoScript bestimmt die Felder.
-2. Der Nuxt-Server holt das JSON und rendert HTML. Jedes Inhaltselement hat eine Vue-Komponente mit passendem Namen.
-3. Tests in PHP schreiben echte Antworten nach `frontend/tests/fixtures`, Tests der Website rendern sie. So passen beide Seiten zusammen.
+1. Editors maintain pages as usual. EXT:headless outputs them as JSON, TypoScript determines the fields.
+2. The Nuxt server fetches the JSON and renders HTML. Every content element has a Vue component with a matching name.
+3. Tests in PHP write real answers to `frontend/tests/fixtures`, tests of the website render them. That way both sides match.
 
-Fertig eingerichtet: zwei Sprachen, Navigation, Fehlerseiten, Weiterleitungen, Sitemap, Vorschau versteckter Seiten, Videos erst nach Klick, Content Security Policy. Fällt ein Element aus, fehlt nur dieses Element.
+Already set up: two languages, navigation, error pages, redirects, sitemap, preview of hidden pages, videos only after a click, Content Security Policy. If an element fails, only that element is missing.
 
-Nicht enthalten: Formulare, Login für Besucher, Suche. Der Weg für Formulare durch Nuxt ist vorbereitet, siehe Skill `formulare`.
+Not included: forms, login for visitors, search. The path for forms through Nuxt is prepared, see the skill `forms`.
 
-## Mit Claude Code arbeiten
+## Working with Claude Code
 
-Erst `ddev setup`, dann `claude` in diesem Ordner. Beim ersten Start fragt Claude Code, ob du dem Ordner vertraust. Erst danach gelten Freigaben und Hooks aus `.claude/settings.json`. Aktiv ist alles, wenn
+First `ddev setup`, then `claude` in this folder. On the first start Claude Code asks whether you trust the folder. Only after that do the permissions and hooks from `.claude/settings.json` apply. Everything is active when
 
-- Claude auf die Frage „Sind die Projektregeln aktiv?“ den Satz „Projektregeln aktiv“ in der Sitzung findet,
-- `/mcp` den [TYPO3 Dev Companion](https://typo3.github.io/dev-companion/) als verbunden zeigt,
-- `/abnahme` und `/fallstricke` als Befehle erscheinen.
+- Claude, asked “Are the project rules active?”, finds the sentence “Project rules active” in the session,
+- `/mcp` shows the [TYPO3 Dev Companion](https://typo3.github.io/dev-companion/) as connected,
+- `/acceptance` and `/pitfalls` appear as commands.
 
-Fehlt etwas, die Sitzung beenden und hier neu starten. Die Git-Hooks wirken unabhängig davon, auch bei Commits von Hand.
+If something is missing, end the session and start again here. The Git hooks work independently of that, also for commits by hand.
 
-| Baustein | Aufgabe |
+| Building block | Purpose |
 |---|---|
-| `CLAUDE.md` | Reihenfolge Standard, Konfiguration, Extension, eigener Code; Befehle, Festlegungen, Ablauf für ein neues Element |
-| `.claude/rules/` | Regeln, die nur bei passenden Dateien geladen werden |
-| Skills `typo3-*` | Vorgehen des Dev Companion für Elemente, Module, Tests und Sitepackage |
-| Skill `fallstricke` | Fehler, die in echten Projekten durchgerutscht sind |
-| Skill `formulare` | Rezept für Formulare, Login und geschützte Dateien |
-| Skill `abnahme` | Zustände, die vor „fertig“ geprüft und belegt werden |
-| `.claude/hooks/` | Stop-Hook: Claude endet erst, wenn Prüfungen und Browsertests grün sind. Unveränderte Stände werden übersprungen. |
-| `.githooks/` | vor dem Commit schnelle Prüfungen der geänderten Seite, vor dem Push alles samt Browsertests |
-| `ddev companion` | fragt den Dev Companion ohne MCP: `echo '{"query":"SiteFinder"}' \| ddev companion typo3_changelog_lookup` |
+| `CLAUDE.md` | Order of standard, configuration, extension, own code; commands, conventions, steps for a new element |
+| `.claude/rules/` | Rules that are only loaded for matching files |
+| Skills `typo3-*` | The Dev Companion's approach for elements, modules, tests and the sitepackage |
+| Skill `pitfalls` | Bugs that slipped through in real projects |
+| Skill `forms` | Recipe for forms, login and protected files |
+| Skill `acceptance` | States that are checked and evidenced before “done” |
+| `.claude/hooks/` | Stop hook: Claude only finishes when checks and browser tests are green. Unchanged states are skipped. |
+| `.githooks/` | quick checks of the changed side before a commit, everything including browser tests before a push |
+| `ddev companion` | asks the Dev Companion without MCP: `echo '{"query":"SiteFinder"}' \| ddev companion typo3_changelog_lookup` |
 
-So läuft eine Funktion am besten:
+This is how a feature goes best:
 
-1. Eine Funktion je Sitzung und Branch beschreiben, mit dem Ergebnis für Besucher und Redaktion.
-2. Plan zeigen lassen und prüfen, welche vorhandenen Funktionen er nutzt.
-3. Umsetzen lassen, danach `/abnahme`.
-4. In einer neuen Sitzung `/code-review` laufen lassen. Wer den Code nicht geschrieben hat, findet mehr.
-5. Macht Claude einen Fehler zum zweiten Mal, wird daraus ein Test, eine Prüfung oder eine Regel.
+1. Describe one feature per session and branch, with the result for visitors and editors.
+2. Have the plan shown and check which existing features it uses.
+3. Have it implemented, then `/acceptance`.
+4. Run `/code-review` in a new session. Whoever did not write the code finds more.
+5. When Claude makes a mistake for the second time, turn it into a test, a check or a rule.
 
-## Aufbau
+## Structure
 
-| Ordner | Inhalt |
+| Folder | Content |
 |---|---|
-| `cms/packages/site-package` | Site Set mit JSON-Ausgabe, Content Blocks, Tests |
-| `cms/config`, `cms/build` | Site und Systemkonfiguration, Installation und Deployment |
-| `frontend/app` | Komponenten, Layout, Texte |
-| `frontend/server` | Weg zu TYPO3, Sicherheitsregeln |
-| `e2e/` | Browsertests für Website und Redaktion |
-| `docs/` | [Entscheidungen](docs/decisions.md) und [Betrieb](docs/deployment.md) |
+| `cms/packages/site-package` | Site set with JSON output, Content Blocks, tests |
+| `cms/config`, `cms/build` | Site and system configuration, installation and deployment |
+| `frontend/app` | Components, layout, texts |
+| `frontend/server` | Path to TYPO3, security rules |
+| `e2e/` | Browser tests for website and editors |
+| `docs/` | [Decisions](docs/decisions.md) and [operations](docs/deployment.md) |
 
-## Aktualisieren
+## Updating
 
-`ddev composer update` und in `frontend/` `ddev exec 'cd ../frontend && npm update'`, danach `ddev check && ddev e2e`. EXT:headless und `@t3headless/nuxt-typo3` gemeinsam aktualisieren. Der Dev Companion hat noch keine Versionen und ist in `cms/composer.json` auf einen Commit festgelegt. Nach dem Ändern des Commits die Schritte zum Dev Companion aus `.ddev/commands/host/setup` ausführen.
+`ddev composer update` and for `frontend/` `ddev exec 'cd ../frontend && npm update'`, then `ddev check && ddev e2e`. Update EXT:headless and `@t3headless/nuxt-typo3` together. The Dev Companion has no versions yet and is pinned to a commit in `cms/composer.json`. After changing the commit, run the Dev Companion steps from `.ddev/commands/host/setup`.
