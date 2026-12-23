@@ -1,94 +1,112 @@
 import { expect, type FrameLocator, type Locator, type Page, test } from '@playwright/test';
+import { cmsUrl, openBackend } from './helpers';
 
-// As a real editor: administrators do not notice missing permissions.
-test.describe.configure({ mode: 'serial' });
+// One after the other: all tests change the same example page.
+test.describe.configure({ mode: 'default' });
 
-const cms = process.env.CMS_URL ?? 'https://cms.headless-starter.ddev.site';
+const PATH = '/beispiele';
 
 let page: Page;
 let content: FrameLocator;
 
-test.beforeAll(async ({ browser }) => {
-  const password = process.env.LOCAL_PASSWORD;
-  if (!password) throw new Error('Set LOCAL_PASSWORD, locally: LOCAL_PASSWORD="$(ddev local-password)"');
-  page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
+test.beforeEach(async ({ browser }) => {
+  page = await openBackend(browser);
   content = page.frameLocator('#typo3-contentIframe');
-  await page.goto(`${cms}/typo3/`);
-  await page.locator('#t3-username').fill('editor');
-  await page.locator('#t3-password').fill(password);
-  await page.locator('#t3-login-submit').click();
-  await expect(page.locator('.scaffold')).toBeVisible();
 });
 
-test.afterAll(async () => page.close());
-
-async function findExamplePage(): Promise<Locator> {
-  await page.goto(`${cms}/typo3/module/web/layout?id=1`);
+async function findPage(title: string): Promise<Locator> {
+  await page.goto(`${cmsUrl()}/typo3/module/web/layout`);
   const tree = page.locator('#typo3-pagetree-tree');
-  const homepage = tree.getByRole('treeitem', { name: 'Startseite' });
+  const homepage = tree.locator('[role="treeitem"][aria-level="2"]').first();
   await expect(homepage).toBeVisible();
   if ((await homepage.getAttribute('aria-expanded')) !== 'true') await homepage.locator('.node-toggle').click();
-  return tree.getByRole('treeitem', { name: 'Beispiele' });
+  return tree.getByRole('treeitem', { name: title, exact: true });
 }
 
-async function openExamplePage(): Promise<void> {
-  await (await findExamplePage()).click();
-  await expect(content.getByRole('heading', { name: 'Beispiele' }).first()).toBeVisible();
+async function openPageModule(title: string): Promise<void> {
+  await (await findPage(title)).click();
+  await expect(content.getByRole('heading', { name: title }).first()).toBeVisible();
 }
 
-test('the page module shows a preview of every element', async () => {
-  await openExamplePage();
-  await expect(content.locator('.t3-page-ce[data-uid]').first()).toBeVisible();
-  await expect(content.getByText('Teaser nur mit Pflichtfeldern').first()).toBeVisible();
-  await expect(content.getByText('→ Zur Startseite').first()).toBeVisible();
-  await expect(content.getByText(/Oops|Whoops|error occurred|invalid value/i)).toHaveCount(0);
-});
-
-test('an editor can open every field of an element', async () => {
-  await openExamplePage();
-  await content.locator('.t3-page-ce[data-uid]').filter({ hasText: 'Teaser mit allen Feldern' }).first()
+/** Opens an element next to the page, as editors do, and returns the form. */
+async function openElement(header: string): Promise<FrameLocator> {
+  await openPageModule('Beispiele');
+  await content.locator('.t3-page-ce[data-uid]').filter({ hasText: header }).first()
     .locator('typo3-backend-contextual-record-edit-trigger, a[href*="/record/edit"]').first().click();
   const form = page.frameLocator('iframe[src*="/record/edit/contextual"]');
-  await expect(form.locator('input[data-formengine-input-name$="[header]"]')).toHaveValue('Teaser mit allen Feldern');
+  // The form is ready once a field shows its value, earlier input gets lost.
+  await expect(form.locator('input[data-formengine-input-name$="[header]"]')).toHaveValue(header);
+  return form;
+}
+
+for (const title of ['Beispiele', 'Text & Medien']) {
+  test(`the page module shows a preview of every element of "${title}"`, async () => {
+    await openPageModule(title);
+    const elements = content.locator('.t3-page-ce[data-uid]');
+    await expect(elements.first()).toBeVisible();
+    for (const element of await elements.all()) {
+      await expect(element.locator('.element-preview')).toHaveText(/\S/);
+    }
+    await expect(content.getByText(/Oops|Whoops|error occurred|invalid value/i)).toHaveCount(0);
+  });
+
+  // Otherwise the form chooses another type, and saving any change turns the element into that.
+  test(`editors can open every element of "${title}" without changing its type`, async () => {
+    await openPageModule(title);
+    await expect(content.locator('.t3-page-ce[data-uid]').first()).toBeVisible();
+    const types = await content.locator('.t3-page-ce[data-uid]').evaluateAll(elements =>
+      Object.fromEntries(elements.map(({ dataset }) => [`data[tt_content][${dataset.uid}][CType]`, dataset.ctype])));
+    const uids = await content.locator('.t3-page-ce[data-uid]').evaluateAll(elements => elements.map(({ dataset }) => dataset.uid));
+    await page.goto(`${cmsUrl()}/typo3/record/edit?edit[tt_content][${uids.join()}]=edit`);
+    await expect(content.locator('[name$="[CType]"]')).toHaveCount(uids.length);
+    expect(await content.locator('[name$="[CType]"]').evaluateAll(fields =>
+      Object.fromEntries((fields as HTMLInputElement[]).map(({ name, value }) => [name, value])))).toEqual(types);
+  });
+}
+
+test('an editor can open every field of an element', async () => {
+  const form = await openElement('Teaser mit allen Feldern');
   for (const field of ['image', 'link', 'link_text']) {
     await expect(form.locator(`[data-local-field="starter_teaser_${field}"], [name*="[starter_teaser_${field}]"], [data-formengine-input-name*="[starter_teaser_${field}]"]`).first()).toBeAttached();
   }
 });
 
 test('visitors see a change without anyone clearing the cache', async ({ request }) => {
-  const label = content.locator('.t3-page-ce[data-uid]').filter({ hasText: 'Teaser mit allen Feldern' }).first();
-  const form = page.frameLocator('iframe[src*="/record/edit/contextual"]');
-  const linkText = form.locator('input[data-formengine-input-name$="[starter_teaser_link_text]"]');
-  for (const [before, after] of [['Zur Startseite', 'Hier geht es zurück'], ['Hier geht es zurück', 'Zur Startseite']]) {
+  const change = async (text: string): Promise<string> => {
     // Fills the page cache with the old text.
-    await request.get('/beispiele');
-    await openExamplePage();
-    await label.locator('typo3-backend-contextual-record-edit-trigger, a[href*="/record/edit"]').first().click();
-    // The form is ready once the field shows its value, earlier input gets lost.
-    await expect(linkText).toHaveValue(before);
-    await linkText.fill(after);
-    await linkText.blur();
+    await request.get(PATH);
+    const form = await openElement('Teaser mit allen Feldern');
+    const field = form.locator('input[data-formengine-input-name$="[starter_teaser_link_text]"]');
+    const before = await field.inputValue();
+    await field.fill(text);
+    await field.blur();
     await form.getByRole('button', { name: 'Speichern' }).click();
-    await expect.poll(async () => (await request.get('/beispiele')).text()).toContain(after);
-  }
+    await expect.poll(async () => (await request.get(PATH)).text()).toContain(text);
+    return before;
+  };
+  const text = `Changed at ${Date.now()}`;
+  const before = await change(text);
+  await change(before);
+  expect(await (await request.get(PATH)).text()).not.toContain(text);
 });
 
 test('only editors see a hidden page, in the preview of the backend as well', async ({ request }) => {
   const choose = async (action: string) => {
-    await (await findExamplePage()).click({ button: 'right' });
+    await (await findPage('Beispiele')).click({ button: 'right' });
     await page.getByRole('menuitem', { name: action, exact: true }).click();
   };
+  const uid = await (await findPage('Beispiele')).getAttribute('data-id');
   await choose('Deaktivieren');
   try {
     // Without the login of the editor.
-    await expect.poll(async () => (await request.get('/beispiele')).status()).toBe(404);
+    await expect.poll(async () => (await request.get(PATH)).status()).toBe(404);
 
-    await page.goto(`${cms}/typo3/module/page-preview?id=3`);
+    await page.goto(`${cmsUrl()}/typo3/module/page-preview?id=${uid}`);
     const website = content.frameLocator('iframe');
     await expect(website.getByRole('status').filter({ hasText: 'Vorschau' })).toBeVisible();
     await expect(website.getByRole('heading', { level: 1 })).toHaveText('Beispiele');
   } finally {
     await choose('Aktivieren');
   }
-  await expect.poll(async () => (await request.get('/beispiele')).status()).toBe(200);
+  await expect.poll(async () => (await request.get(PATH)).status()).toBe(200);
 });

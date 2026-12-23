@@ -1,29 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { expectFocusKept, findProblems, openPage } from './helpers';
 
-// Add every new page type or element to this list.
-const pages = ['/', '/en/', '/beispiele', '/en/examples', '/text-und-medien'];
-
-for (const path of pages) {
-  test(`${path} is accessible, fits the screen and causes no errors`, async ({ page }) => {
-    const problems: string[] = [];
-    page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
-    page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`));
-
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(200);
-
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
-    expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    expect(problems).toEqual([]);
-  });
-}
+// "links.spec.ts" visits all pages. Here is what visitors do on them.
 
 test('visitors can switch the language and come back', async ({ page }) => {
-  await page.goto('/beispiele');
+  await openPage(page, '/beispiele');
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Examples');
+  await expect(page.locator('html')).toHaveAttribute('lang', /^en/);
+  await expectFocusKept(page);
   await page.getByRole('link', { name: 'Deutsch' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Beispiele');
 });
@@ -37,8 +22,7 @@ test('images are delivered', async ({ page }) => {
 });
 
 test('the router opens pages, moves the focus and leaves files to the browser', async ({ page }) => {
-  await page.goto('/text-und-medien');
-  await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false);
+  await openPage(page, '/text-und-medien');
   await page.evaluate(() => { (window as { stayed?: boolean }).stayed = true; });
 
   await page.getByRole('link', { name: 'Seite „Beispiele“' }).click();
@@ -55,8 +39,8 @@ test('the router opens pages, moves the focus and leaves files to the browser', 
 });
 
 test('visitors find their way out of a missing page', async ({ page }) => {
-  const response = await page.goto('/gibt-es-nicht');
-  expect(response?.status()).toBe(404);
+  expect((await page.request.get('/gibt-es-nicht')).status()).toBe(404);
+  expect(await findProblems(page, '/gibt-es-nicht', 404)).toEqual([]);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seite nicht gefunden');
   await page.getByRole('link', { name: 'Zur Startseite' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Startseite');
