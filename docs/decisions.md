@@ -2,9 +2,17 @@
 
 Neue Einträge oben. Jeder Eintrag sagt, was es schon gibt und warum das nicht reicht.
 
+## Git-Hooks ohne Werkzeug wie Husky
+
+Claude Code kennt eigene Hooks, sie wirken aber nur, wenn die Sitzung im Projektordner beginnt. Git führt `.githooks` immer aus, `ddev setup` aktiviert den Ordner mit `core.hooksPath`. Husky bräuchte Node.js auf dem Rechner und ein `package.json` im Wurzelverzeichnis.
+
+## Tabellen brauchen eine Entscheidung für die Redaktion
+
+Der Core vergibt Rechte je Gruppe, kennt aber keinen Unterschied zwischen Inhalten und Personendaten. Rechte nach Präfix gaben der Redaktion auch Kundendaten. Deshalb nennt `Configuration/Editors.yaml` jedes Pakets seine Tabellen, `project:setup` meldet fehlende.
+
 ## Ohne Formulare und Login
 
-EXT:headless kann EXT:form und EXT:felogin als JSON ausgeben, das Nuxt-Modul hat dafür aber keine Komponenten. Beides braucht einen eigenen Weg für POST, Sitzungen und Fehler. Es kommt dazu, wenn ein Projekt es braucht, siehe Skill `fallstricke`.
+EXT:headless kann EXT:form und EXT:felogin als JSON ausgeben, das Nuxt-Modul hat dafür aber keine Komponenten. Vorbereitet ist nur der Weg durch Nuxt für POST, Cookies und Umleitungen. Der Rest kommt dazu, wenn ein Projekt es braucht, siehe Skill `formulare`.
 
 ## Eigener Weg zu TYPO3 im Nuxt-Server
 

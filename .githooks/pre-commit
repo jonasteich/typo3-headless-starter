@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Quick checks of the changed side. Activated by "ddev setup" with "git config core.hooksPath .githooks".
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+secret=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(\.env(\..*)?|auth\.json|id_(rsa|ed25519|ecdsa)|[^/]*\.(pem|key|p12|pfx))$' | grep -vE '\.(example|dist)$')
+if [ -n "$secret" ]; then
+    printf 'These files usually contain secrets and do not belong into Git:\n%s\nUnstage them with "git restore --staged <file>" and add them to .gitignore.\n' "$secret" >&2
+    exit 1
+fi
+# The values themselves, wherever they were copied to
+if [ -f .ddev/.env.web ] && git diff --cached | grep -E '^\+' | grep -qF -f <(sed -n 's/^[A-Z0-9_]*=\(.\{16,\}\)$/\1/p' .ddev/.env.web); then
+    echo 'The commit contains a secret of .ddev/.env.web. Read it from the environment variable instead.' >&2
+    exit 1
+fi
+
+# Only a warning: a test may change, but not lose what it proves without anyone noticing.
+removed=$(git diff --cached -U0 -- '*.spec.ts' '*.test.ts' '*Test.php' '*TestCase.php' | awk '
+    /^(---|\+\+\+) / { next }
+    { line = substr($0, 2); gsub(/^[ \t]+/, "", line) }
+    /^-.*(expect\(|expect\.|(self::|static::|\$this->)assert)/ { gone[++count] = line }
+    /^\+/ { added[line] = 1 }
+    END { for (i = 1; i <= count; i++) if (!(gone[i] in added)) print "  " gone[i] }')
+if [ -n "$removed" ]; then
+    printf 'WARNING: this commit removes or changes assertions. Name the cause and the replacement in the commit message:\n%s\n' "$removed" >&2
+fi
+
+changed=$(git diff --cached --name-only)
+parts=''
+grep -qE '^(cms|frontend/tests/fixtures)/' <<< "$changed" && parts="$parts cms"
+grep -qE '^frontend/' <<< "$changed" && parts="$parts frontend"
+[ -n "$parts" ] || exit 0
+# shellcheck disable=SC2086
+.githooks/checks.sh --quick $parts || { echo 'Nothing was committed.' >&2; exit 1; }

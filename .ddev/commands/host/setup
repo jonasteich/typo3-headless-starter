@@ -5,6 +5,31 @@
 set -euo pipefail
 cd "${DDEV_APPROOT}"
 
+# First, so that nobody works without them, not even after an error below.
+if [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" ]; then
+    git config core.hooksPath .githooks
+else
+    echo 'WARNING: this folder is not a Git repository of its own. After "git init": git config core.hooksPath .githooks' >&2
+fi
+
+# Asks the computer like the browser does. A command for macOS and one for Linux.
+resolves() { if command -v getent >/dev/null; then getent ahosts "$1"; else ping -c 1 "$1"; fi >/dev/null 2>&1; }
+
+# Many routers and company networks drop names that point to 127.0.0.1 (DNS rebind protection). DDEV would ask for
+# the password of the administrator to write /etc/hosts, and stop without a terminal.
+if [ "${DDEV_TLD}" = ddev.site ] && ! resolves "cms.${DDEV_SITENAME}.ddev.site"; then
+    if grep -qs '^project_tld:' .ddev/config.local.yaml || ! resolves "cms.${DDEV_SITENAME}.localhost"; then
+        {
+            echo "The addresses of this project lead nowhere on this computer: the network blocks *.ddev.site."
+            echo "Add this line to /etc/hosts (needs sudo), then run \"ddev setup\" again:"
+            echo "127.0.0.1 ${DDEV_SITENAME}.ddev.site cms.${DDEV_SITENAME}.ddev.site"
+        } >&2
+        exit 1
+    fi
+    echo 'This network blocks *.ddev.site. The project uses *.localhost on this computer (.ddev/config.local.yaml).'
+    printf '\nproject_tld: localhost\n' >> .ddev/config.local.yaml
+fi
+
 # Random per computer and never committed. The web container reads the file when it starts.
 secrets=.ddev/.env.web
 random() { head -c 1024 /dev/urandom | LC_ALL=C tr -dc 'a-zA-Z0-9' | cut -c "1-$1"; }
@@ -22,14 +47,15 @@ fi
 ddev exec 'ADMIN_PASSWORD="$LOCAL_PASSWORD" build/setup.sh --example'
 ddev exec 'vendor/bin/typo3 backend:user:create --no-interaction --username=editor --password="$LOCAL_PASSWORD" --email=editor@example.com --groups=1 --language=de'
 ddev build-frontend
-# The installer would write a path that does not fit, because "ddev exec" starts in cms/.
-mcp=$(cat .mcp.json)
-ddev exec 'cd .. && cms/vendor/bin/typo3-dev-companion install --agent=claude' >/dev/null
-printf '%s\n' "$mcp" > .mcp.json
-# Workflows for work on the TYPO3 Core itself, not for projects.
-rm -rf .claude/skills/typo3-core-*
+# All in the container: with Mutagen the files reach the host later. The installer would write a path to .mcp.json
+# that does not fit, because "ddev exec" starts in cms/. The skills "typo3-core" are for work on TYPO3 itself.
+ddev exec 'cd .. && cp .mcp.json /tmp/mcp.json && cms/vendor/bin/typo3-dev-companion install --agent=claude >/dev/null && cat /tmp/mcp.json > .mcp.json && rm -rf .claude/skills/typo3-core-*'
 
 echo
-echo "Website:  https://headless-starter.ddev.site"
-echo "Backend:  https://cms.headless-starter.ddev.site/typo3/"
+echo "Website:  $(ddev exec printenv TYPO3_FRONTEND_URL)"
+echo "Backend:  $(ddev exec printenv TYPO3_BASE_URL)/typo3/"
 echo "Accounts: admin and editor, password: ddev local-password"
+echo
+echo 'Next: "ddev e2e" for the browser tests.'
+echo "Start Claude Code in this folder, not above it: cd \"${DDEV_APPROOT}\" && claude"
+echo 'Anywhere else its rules, skills, the Dev Companion and the stop hook are missing.'

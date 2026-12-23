@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+## Description: Browser tests of the website and the backend, installs what they need
+## Usage: e2e [arguments for Playwright]
+## Example: "ddev e2e" or "ddev e2e backend.spec.ts --headed"
+set -euo pipefail
+cd "${DDEV_APPROOT}/e2e"
+
+command -v npm >/dev/null || { echo 'The browser tests need Node.js 22 or later on this computer: https://nodejs.org' >&2; exit 1; }
+# Installed again whenever the lock file changed
+stamp=node_modules/.installed
+if ! cmp -s package-lock.json "$stamp"; then
+    npm ci
+    [ -n "${CHROMIUM_PATH:-}" ] || npx playwright install chromium
+    cp package-lock.json "$stamp"
+fi
+
+BASE_URL=$(ddev exec printenv TYPO3_FRONTEND_URL)
+CMS_URL=$(ddev exec printenv TYPO3_BASE_URL)
+LOCAL_PASSWORD=$(ddev local-password)
+export BASE_URL CMS_URL LOCAL_PASSWORD
+npx playwright test "$@"

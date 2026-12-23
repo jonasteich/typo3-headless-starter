@@ -12,16 +12,17 @@ database:
   version: "10.11"
 nodejs_version: "24"
 timezone: Europe/Berlin
-# headless-starter.ddev.site is the website (.ddev/nginx_full/website.conf), the cms host is TYPO3.
+# The host name of the project is the website (.ddev/nginx_full/website.conf), the cms host is TYPO3.
 additional_hostnames:
   - cms.headless-starter
 # cms/config/system/settings.php and additional.php belong to the project, DDEV must not write them.
 disable_settings_management: true
 web_environment:
   - TYPO3_CONTEXT=Development/Ddev
-  - TYPO3_BASE_URL=https://cms.headless-starter.ddev.site
-  - TYPO3_FRONTEND_URL=https://headless-starter.ddev.site
-  - TYPO3_BACKEND_COOKIE_DOMAIN=headless-starter.ddev.site
+  # The addresses follow the name above and "project_tld", which "ddev setup" changes where *.ddev.site is blocked.
+  - TYPO3_BASE_URL=https://cms.${DDEV_SITENAME}.${DDEV_TLD}
+  - TYPO3_FRONTEND_URL=https://${DDEV_SITENAME}.${DDEV_TLD}
+  - TYPO3_BACKEND_COOKIE_DOMAIN=${DDEV_SITENAME}.${DDEV_TLD}
   - TYPO3_REVERSE_PROXY_IP=*
   - TYPO3_DB_HOST=db
   - TYPO3_DB_NAME=db
@@ -29,7 +30,7 @@ web_environment:
   - TYPO3_DB_PASSWORD=db
   - TYPO3_MAIL_TRANSPORT=smtp
   - TYPO3_MAIL_SMTP_SERVER=localhost:1025
-  - NUXT_CMS_URL=https://cms.headless-starter.ddev.site
+  - NUXT_CMS_URL=https://cms.${DDEV_SITENAME}.${DDEV_TLD}
   # Inside the container, without TLS and without the DDEV router
   - NUXT_CMS_INTERNAL_URL=http://127.0.0.1
   - typo3DatabaseDriver=mysqli

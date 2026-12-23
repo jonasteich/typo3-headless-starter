@@ -61,6 +61,10 @@ cd cms && composer install --no-dev && build/deploy.sh
 cd frontend && npm ci && npm run build      # danach den Dienst neu starten
 ```
 
+Beide Kommandos geben am Ende `TODO` aus, wenn Rechte zu entscheiden sind. Neue Tabellen sieht die Redaktion erst, wenn `Configuration/Editors.yaml` ihres Pakets sie unter `tables` nennt. Personendaten gehören unter `restrictedTables`.
+
+Was Administratoren der Gruppe `Editor` entzogen oder zusätzlich gegeben haben, bleibt bei jedem Deployment so.
+
 ## Cronjob
 
 ```

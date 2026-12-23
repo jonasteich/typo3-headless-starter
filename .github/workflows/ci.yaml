@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     services:
       database:
         image: mariadb:10.11
@@ -54,7 +54,19 @@ jobs:
           sudo locale-gen de_DE.UTF-8 en_GB.UTF-8
       - run: composer install --no-interaction --no-progress
         working-directory: cms
-      - name: Install on an empty database
+      # As in production. The example pages would hide what is missing without them.
+      - name: Install without example pages
+        working-directory: cms
+        run: |
+          ADMIN_PASSWORD="$LOCAL_PASSWORD" build/setup.sh
+          build/deploy.sh
+          php -d memory_limit=512M -S localhost:8080 -t public build/router.php > var/log/server-empty.log 2>&1 &
+          server=$!
+          timeout 30 bash -c 'until curl -s -o /dev/null http://localhost:8080/; do sleep 1; done'
+          curl -sf http://localhost:8080/ | php -r 'exit(isset(json_decode(stream_get_contents(STDIN), true)["content"]) ? 0 : 1);'
+          kill $server
+          mysql -h127.0.0.1 -uroot -proot -e "DROP DATABASE website; CREATE DATABASE website CHARACTER SET utf8mb4"
+      - name: Install with example pages
         working-directory: cms
         run: |
           ADMIN_PASSWORD="$LOCAL_PASSWORD" build/setup.sh --example

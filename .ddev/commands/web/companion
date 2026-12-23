@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+## Description: Ask the TYPO3 Dev Companion without an MCP client
+## Usage: companion [tool], arguments as JSON on standard input
+## Example: "ddev companion" lists the tools, "echo '{"query":"ContentObjectRenderer"}' | ddev companion typo3_changelog_lookup"
+set -euo pipefail
+cd /var/www/html/cms
+
+# Not as an argument, because DDEV loses the quotation marks. The limit is for calls that leave the input open.
+arguments=$(timeout 2 cat || true)
+
+php -r '
+    [, $tool, $arguments] = $argv;
+    $call = $tool === ""
+        ? ["method" => "tools/list"]
+        : ["method" => "tools/call", "params" => ["name" => $tool, "arguments" => json_decode($arguments ?: "{}", false, 512, JSON_THROW_ON_ERROR)]];
+    foreach ([
+        ["id" => 1, "method" => "initialize", "params" => ["protocolVersion" => "2025-06-18", "capabilities" => (object)[], "clientInfo" => ["name" => "shell", "version" => "1"]]],
+        ["method" => "notifications/initialized"],
+        ["id" => 2] + $call,
+    ] as $message) {
+        echo json_encode(["jsonrpc" => "2.0"] + $message), "\n";
+    }' -- "${1:-}" "$arguments" | vendor/bin/typo3-dev-companion 2>/dev/null | php -r '
+    while ($line = fgets(STDIN)) {
+        $answer = json_decode($line, true);
+        if (($answer["id"] ?? 0) !== 2) {
+            continue;
+        }
+        foreach ($answer["result"]["tools"] ?? [] as $tool) {
+            echo $tool["name"], "(", implode(", ", array_keys($tool["inputSchema"]["properties"] ?? [])), "): ", strtok($tool["description"], "\n"), "\n";
+        }
+        foreach ($answer["result"]["content"] ?? [] as $content) {
+            echo $content["text"] ?? "", "\n";
+        }
+        echo $answer["error"]["message"] ?? "";
+        exit(isset($answer["error"]) || ($answer["result"]["isError"] ?? false) ? 1 : 0);
+    }
+    fwrite(STDERR, "No answer from the Dev Companion.\n");
+    exit(1);'

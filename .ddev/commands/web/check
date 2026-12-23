@@ -1,18 +1,51 @@
 #!/usr/bin/env bash
 ## Description: Every static check and test of TYPO3 and the website, except the browser tests
-## Usage: check [cms|frontend]
-## Example: "ddev check" or "ddev check cms"
+## Usage: check [--quick] [cms|frontend]
+## Example: "ddev check", "ddev check cms" or "ddev check --quick frontend"
+## Flags: [{"Name":"quick","Usage":"Only static checks, no tests and no build"}]
 set -euo pipefail
+quick=false
+[ "${1:-}" != --quick ] || { quick=true; shift; }
 side=${1:-all}
+
+# Every script "check:…" of composer.json at the same time, with the output of those that fail
+static_checks() {
+    local directory script failed=0
+    directory=$(mktemp -d)
+    for script in $(php -r 'echo implode(" ", preg_grep("/^check:/", array_keys(json_decode(file_get_contents("composer.json"), true)["scripts"])));'); do
+        (composer "$script" > "$directory/$script" 2>&1 && rm "$directory/$script") &
+    done
+    wait
+    for script in "$directory"/*; do
+        [ -f "$script" ] || continue
+        failed=1
+        echo "composer $(basename "$script"):"
+        cat "$script"
+    done
+    rm -r "$directory"
+    return $failed
+}
 
 if [ "$side" != frontend ]; then
     cd /var/www/html/cms
-    composer check
+    if $quick; then static_checks; else composer check; fi
 fi
 if [ "$side" != cms ]; then
     cd /var/www/html/frontend
-    # The check builds the website again, and the running server would look for the files of the old build.
-    restart() { ! supervisorctl status webextradaemons:website | grep -q RUNNING || supervisorctl restart webextradaemons:website; }
-    trap restart EXIT
-    npm run check
+    if $quick; then
+        npm run lint
+        npm run typecheck
+    else
+        # The check builds the website again, and the running server would look for the files of the old build.
+        restart() { ! supervisorctl status webextradaemons:website | grep -q RUNNING || supervisorctl restart webextradaemons:website; }
+        trap restart EXIT
+        npm run check
+    fi
 fi
+
+echo
+echo 'NOT checked:'
+[ "$side" != frontend ] || echo '- TYPO3: ddev check cms'
+[ "$side" != cms ] || echo '- the website: ddev check frontend'
+! $quick || echo '- tests of TYPO3 and the website: ddev check'
+echo '- the browser tests, the only ones that log in as an editor and click through the website: ddev e2e'

@@ -7,11 +7,15 @@
     "allow": [
       "Bash(ddev check)",
       "Bash(ddev check:*)",
+      "Bash(ddev e2e)",
+      "Bash(ddev e2e:*)",
       "Bash(ddev build-frontend)",
       "Bash(ddev exec composer check)",
       "Bash(ddev exec composer check:*)",
       "Bash(ddev exec composer fix)",
-      "Bash(ddev exec composer test:functional)",
+      "Bash(ddev exec composer test)",
+      "Bash(ddev exec composer test:*)",
+      "Bash(ddev companion:*)",
       "Bash(ddev exec build/deploy.sh)",
       "Bash(ddev typo3 cache:flush)",
       "Bash(ddev typo3 list)",
@@ -27,13 +31,23 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check.sh",
-            "timeout": 600
+            "timeout": 1200
           }
         ]
       }

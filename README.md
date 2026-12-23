@@ -4,21 +4,46 @@ Ausgangspunkt für Websites mit TYPO3 14.3 LTS als Redaktionssystem und Nuxt 4 a
 
 Für eine reine Website ohne weitere Kanäle ist der klassische Starter mit Fluid weniger Aufwand.
 
-## Loslegen
+> **Claude Code immer in diesem Ordner starten**, nicht darüber und nicht in einem leeren Ordner, in den das Projekt erst geklont wird. Regeln, Skills, Dev Companion und Prüfungen lädt es nur beim Start. Woran du merkst, dass sie aktiv sind: [Mit Claude Code arbeiten](#mit-claude-code-arbeiten).
+
+## Neues Projekt beginnen
 
 Voraussetzung: [DDEV](https://ddev.com) und Node.js ab Version 22 für die Browsertests.
 
+1. Auf GitHub aus dieser Vorlage ein eigenes Repository anlegen: **Use this template**. Fehlt der Knopf, ein leeres Repository anlegen und den Inhalt ohne `.git` hineinkopieren.
+2. Klonen, benennen, einrichten:
+
+   ```bash
+   git clone git@github.com:acme/acme-website.git && cd acme-website
+   ddev rename acme-website acme ACME Website   # Projektname, Kürzel für Code, Titel. Zeigt, was von Hand bleibt.
+   ddev setup                                   # installiert alles und zeigt die Adressen
+   # Lock-Datei, Importe und Testdaten sortieren sich mit dem neuen Namen anders:
+   ddev exec 'composer update --lock && composer fix && UPDATE_FIXTURES=1 composer test'
+   ddev check && ddev e2e                       # alles grün, bevor sich etwas anderes ändert
+   git add -A && git commit -m "Name the project"
+   ```
+
+3. Festlegen, welche Sprachen, Seitentypen, Elemente und Rollen es geben soll.
+4. Claude Code **in diesem Ordner** starten, dem Ordner vertrauen und den ersten Auftrag geben:
+
+   > Lies `CLAUDE.md` und sag mir, ob die Projektregeln aktiv sind. Wir bauen eine Website für … mit den Sprachen …, den Seitentypen … und den Rollen …. Schreib zuerst nur einen Plan nach `docs/plan.md`: welche Funktionen, in welcher Reihenfolge, was davon TYPO3 schon kann, woran wir jeweils merken, dass sie fertig ist. Danach baust du die erste Funktion vollständig bis zum Browsertest und zeigst sie mir, bevor die nächste beginnt.
+
+Das Kürzel steckt danach in Spaltennamen der Datenbank. `ddev rename` deshalb vor dem ersten `ddev setup` ausführen.
+
+## Bestehendes Projekt einrichten
+
 ```bash
-ddev setup            # installiert alles und zeigt die Adressen
+ddev setup            # installiert alles, aktiviert die Git-Hooks und zeigt die Adressen
 ddev local-password   # Passwort der Konten admin und editor
-cd e2e && npm ci && npx playwright install chromium
-LOCAL_PASSWORD="$(ddev local-password)" npm test
+ddev e2e              # Browsertests, lädt beim ersten Mal Chromium
 ```
 
 | Adresse | Inhalt |
 |---|---|
 | `https://headless-starter.ddev.site` | Website |
 | `https://cms.headless-starter.ddev.site/typo3/` | Backend |
+
+Sperrt das Netz `*.ddev.site`, was viele Router tun, nutzt `ddev setup` auf diesem Rechner `*.localhost`.
 
 Die Website läuft lokal als fertiger Build, so wie später im Betrieb. `ddev build-frontend` baut sie neu, `ddev dev-frontend` startet stattdessen den Entwicklungsmodus mit Hot Reload.
 
@@ -35,20 +60,17 @@ Redaktion ──────────────────> TYPO3 (Backend
 
 Fertig eingerichtet: zwei Sprachen, Navigation, Fehlerseiten, Weiterleitungen, Sitemap, Vorschau versteckter Seiten, Videos erst nach Klick, Content Security Policy. Fällt ein Element aus, fehlt nur dieses Element.
 
-Nicht enthalten: Formulare, Login für Besucher, Suche. Was dabei zu beachten ist, steht im Skill `fallstricke`.
-
-## Neues Projekt daraus machen
-
-1. Auf GitHub ein neues Repository anlegen und den Inhalt ohne `.git` hineinkopieren.
-2. `headless-starter` überall durch den neuen Namen ersetzen: `grep -rl headless-starter . --exclude-dir={node_modules,vendor,.git}`. Dazu `sitename` in `cms/config/system/settings.php` sowie `websiteTitle` und Adressen in `cms/config/sites/main/config.yaml`.
-3. `ddev setup` ausführen und die Tests laufen lassen, bevor sich etwas anderes ändert.
-4. Festlegen, welche Sprachen, Seitentypen, Elemente und Rollen es geben soll. Erst danach Code schreiben lassen.
-
-Das Präfix `starter` in Content Blocks, Namespace und Site Set kann bleiben. Wer es ersetzt, ersetzt es überall und vor dem ersten echten Inhalt, denn es steckt in Spaltennamen.
+Nicht enthalten: Formulare, Login für Besucher, Suche. Der Weg für Formulare durch Nuxt ist vorbereitet, siehe Skill `formulare`.
 
 ## Mit Claude Code arbeiten
 
-`ddev setup` vor dem Start von Claude Code ausführen. Dann ist der [TYPO3 Dev Companion](https://typo3.github.io/dev-companion/) installiert, der Claude TYPO3-Wissen zur richtigen Version nachschlagen lässt. Beim ersten Start fragt Claude Code, ob du dem Ordner vertraust. Erst danach gelten die Freigaben aus `.claude/settings.json`.
+Erst `ddev setup`, dann `claude` in diesem Ordner. Beim ersten Start fragt Claude Code, ob du dem Ordner vertraust. Erst danach gelten Freigaben und Hooks aus `.claude/settings.json`. Aktiv ist alles, wenn
+
+- Claude auf die Frage „Sind die Projektregeln aktiv?“ den Satz „Projektregeln aktiv“ in der Sitzung findet,
+- `/mcp` den [TYPO3 Dev Companion](https://typo3.github.io/dev-companion/) als verbunden zeigt,
+- `/abnahme` und `/fallstricke` als Befehle erscheinen.
+
+Fehlt etwas, die Sitzung beenden und hier neu starten. Die Git-Hooks wirken unabhängig davon, auch bei Commits von Hand.
 
 | Baustein | Aufgabe |
 |---|---|
@@ -56,8 +78,11 @@ Das Präfix `starter` in Content Blocks, Namespace und Site Set kann bleiben. We
 | `.claude/rules/` | Regeln, die nur bei passenden Dateien geladen werden |
 | Skills `typo3-*` | Vorgehen des Dev Companion für Elemente, Module, Tests und Sitepackage |
 | Skill `fallstricke` | Fehler, die in echten Projekten durchgerutscht sind |
-| Skill `abnahme` | Zustände, die vor „fertig“ geprüft werden |
-| `.claude/hooks/check.sh` | lässt Claude erst enden, wenn die Prüfungen der geänderten Seite grün sind |
+| Skill `formulare` | Rezept für Formulare, Login und geschützte Dateien |
+| Skill `abnahme` | Zustände, die vor „fertig“ geprüft und belegt werden |
+| `.claude/hooks/` | Stop-Hook: Claude endet erst, wenn Prüfungen und Browsertests grün sind. Unveränderte Stände werden übersprungen. |
+| `.githooks/` | vor dem Commit schnelle Prüfungen der geänderten Seite, vor dem Push alles samt Browsertests |
+| `ddev companion` | fragt den Dev Companion ohne MCP: `echo '{"query":"SiteFinder"}' \| ddev companion typo3_changelog_lookup` |
 
 So läuft eine Funktion am besten:
 
@@ -80,4 +105,4 @@ So läuft eine Funktion am besten:
 
 ## Aktualisieren
 
-`ddev composer update` und in `frontend/` `ddev exec 'cd ../frontend && npm update'`, danach alle Tests. EXT:headless und `@t3headless/nuxt-typo3` gemeinsam aktualisieren. Der Dev Companion hat noch keine Versionen und ist in `cms/composer.json` auf einen Commit festgelegt. Nach dem Ändern des Commits die Schritte zum Dev Companion aus `.ddev/commands/host/setup` ausführen.
+`ddev composer update` und in `frontend/` `ddev exec 'cd ../frontend && npm update'`, danach `ddev check && ddev e2e`. EXT:headless und `@t3headless/nuxt-typo3` gemeinsam aktualisieren. Der Dev Companion hat noch keine Versionen und ist in `cms/composer.json` auf einen Commit festgelegt. Nach dem Ändern des Commits die Schritte zum Dev Companion aus `.ddev/commands/host/setup` ausführen.

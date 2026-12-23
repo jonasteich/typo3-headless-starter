@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+## Description: Give the project its own name, before the first "ddev setup"
+## Usage: rename <project-name> <vendor> [title of the website]
+## Example: "ddev rename acme-website acme ACME Ltd"
+set -euo pipefail
+cd "${DDEV_APPROOT}"
+
+name=${1:-} vendor=${2:-}
+if ! [[ "$name" =~ ^[a-z][a-z0-9-]*[a-z0-9]$ && "$vendor" =~ ^[a-z][a-z0-9]*$ ]]; then
+    echo 'Usage: ddev rename <project-name> <vendor> [title of the website]' >&2
+    echo 'Project name: a-z, 0-9 and "-", becomes the address. Vendor: a-z and 0-9, becomes namespace, packages and columns.' >&2
+    exit 1
+fi
+title=${*:3}
+if [[ "$title" == *[\'\"\\\&\<]* ]]; then
+    echo 'The title ends up in YAML, PHP and JSON. Leave out quotes, "&", "<" and "\", and add them afterwards in cms/config/sites/main/config.yaml.' >&2
+    exit 1
+fi
+if [ -f .ddev/.env.web ]; then
+    echo 'The database already uses the old names. If you do not need its content: ddev delete -O && rm .ddev/.env.web, then again.' >&2
+    exit 1
+fi
+if [ -n "$(git status --porcelain)" ]; then
+    echo 'Commit your changes first, so that "git diff" shows only the new names.' >&2
+    exit 1
+fi
+
+OLD_NAME=$DDEV_SITENAME
+OLD_VENDOR=$(perl -ne 'print $1 if m{"name": "([a-z0-9]+)/site-package"}' cms/packages/site-package/composer.json)
+OLD_TITLE=$(perl -ne "print \$1 if /^websiteTitle: '(.*)'/" cms/config/sites/main/config.yaml)
+export OLD_NAME OLD_VENDOR OLD_TITLE NEW_NAME="$name" NEW_VENDOR="$vendor" NEW_TITLE="${title:-$OLD_TITLE}"
+
+# Only names in code: "vendor/", "vendor_", "Vendor\" and "T3CeVendor". The plain word in a sentence stays.
+# Perl, because "sed -i" differs between macOS and Linux.
+git ls-files -z | xargs -0 perl -e '
+    use strict;
+    my ($old, $new) = @ENV{qw(OLD_VENDOR NEW_VENDOR)};
+    foreach my $file (@ARGV) {
+        next if -l $file || !-T $file;
+        open(my $in, "<:raw", $file) or die "$file: $!"; local $/; my $text = <$in>; close $in;
+        my $before = $text;
+        $text =~ s{(?<![\w-])\Q$ENV{OLD_NAME}\E(?![\w-])}{$ENV{NEW_NAME}}g;
+        $text =~ s{\Q$ENV{OLD_TITLE}\E}{$ENV{NEW_TITLE}}g unless $file =~ /\.md$/;
+        $text =~ s{(?<![\w/-])\Q$old\E(?=[/_])}{$new}g;
+        $text =~ s{(?<!\w)\u\Q$old\E(?=\\)}{\u$new}g;
+        $text =~ s{\b(T3Ce|T3Bl)\u\Q$old\E(?=[A-Z]|\b)}{$1\u$new}g;
+        next if $text eq $before;
+        open(my $out, ">:raw", $file) or die "$file: $!"; print $out $text; close $out;
+    }'
+upper() { perl -e 'print ucfirst shift' "$1"; }
+git ls-files | { grep "/T3[A-Z][a-z]$(upper "$OLD_VENDOR")" || true; } | while IFS= read -r file; do
+    git mv "$file" "${file/$(upper "$OLD_VENDOR")/$(upper "$vendor")}"
+done
+# DDEV knows the folder by its old name.
+ddev stop --unlist "$OLD_NAME" >/dev/null 2>&1 || true
+
+git --no-pager diff --stat HEAD
+echo
+echo "What still contains \"$OLD_VENDOR\", usually sentences. Look through it:"
+git --no-pager grep -inI "$OLD_VENDOR" -- ':!*package-lock.json' | cut -c1-160 || true
+echo
+cat <<'NEXT'
+Next: read "git diff HEAD", then
+  ddev setup
+  ddev exec 'composer update --lock && composer fix && UPDATE_FIXTURES=1 composer test'   # new order of names
+  ddev check && ddev e2e
+and commit.
+NEXT
