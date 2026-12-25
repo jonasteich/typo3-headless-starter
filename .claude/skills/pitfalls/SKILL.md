@@ -40,6 +40,8 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 - Do not use `config.sendCacheHeaders = 1`. TYPO3 cannot flush the cache of the browsers. For proxies there is `sendCacheHeadersForSharedCaches`.
 - “Show until” is the Core field `endtime`. It also limits the page cache, a date field of your own does not. The Core stores a date without a time as 00:00, so the last day would be missing. It has to count in full.
 
+- Menus and teasers show pages from anywhere, but the Core limits the cache only by the elements of the page and by folders in `config.cache`. For everything else: `ModifyCacheLifetimeForPageEvent`. Round up to the next full minute, TYPO3 compares with full minutes.
+- TYPO3 reads the clock once per process. A worker or a long command therefore keeps working with the time it started at, and mails said “new” about something long over. Renew the date aspect before every message.
 - `new \DateTimeImmutable('@' . $timestamp)` always has the time zone UTC, and `f:format.date` does not convert such objects. Add `->setTimezone(new \DateTimeZone(date_default_timezone_get()))`.
 - `createFromFormat()` rolls the 41st over into another month instead of rejecting it. Check `getLastErrors()`.
 
@@ -47,6 +49,10 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 
 - `Connection::select()` applies the default restrictions and does not find hidden records.
 - `QueryBuilder::forUpdate()` lost the lock without an error message. Test row locks with two simultaneous requests.
+- Double clicks and parallel workers: a unique key in the database plus `UniqueConstraintViolationException`, or a row lock. “Select first, then insert” is not enough.
+- MariaDB in the tests is as strict as in production: no column outside of `GROUP BY`, no index on a `LONGTEXT` column. Extbase creates such a column for relations without a `type` of their own, so define it in `ext_tables.sql`.
+- Validation attributes on constructor parameters are ignored by Extbase. Put them on the properties, and test with a wrong value.
+- `userFunc` in TypoScript needs `#[AsAllowedCallable]` on the method.
 - The DataHandler silently ignores unknown fields and only writes errors to `errorLog`. `RecordWriter` turns both into an exception.
 - Creating a page through the DataHandler and changing its slug afterwards produces a redirect in EXT:redirects. Set the slug right when creating it.
 - With a page UID as `pid`, a new element lands at the very top. For “below”, use the negative UID of the predecessor.
@@ -62,6 +68,10 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 
 - In `limitToPages` also check `page["l10n_parent"]`, otherwise translated detail pages answer with 404.
 - `uniqueInSite` and `uniqueInPid` check nothing if the folder lies outside every site. Use `unique` there and test with two identical titles.
+- Read relations such as categories from the original record (`l10n_parent = 0`), otherwise topics are missing or appear twice in translations.
+- Slugs in imported translations: leave the field empty, otherwise the German one stays.
+- Route aspects: static ranges must not have more than 10,000 combinations. Unknown values have to answer 404, not 200 with everything.
+- hreflang and the sitemap are generated separately for each language. Check every language, also for drafts and records without a translation.
 - Language packs come from `LANG.availableLocales`.
 
 ## Forms, confirmation links and mails
@@ -70,6 +80,8 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 - Confirmation links need an expiry date, check the business rules again when redeemed, and only change something by POST. Mail programs open links in advance.
 - Normalise input first, then validate it, and use exactly the validated result.
 - Only mark as “notified” after sending succeeded.
+- The limit of mails per address and day applies in addition to that per visitor. Otherwise many computers together fill the inbox of one person.
+- felogin sends no password mail without `MAIL.defaultMailFromAddress` **and** `defaultMailFromName`, and shows an error page instead.
 - Every rate limit needs `reverseProxyIP`. Without it, all visitors behind a proxy share one address.
 - Fluid: with a layout, variables from `f:variable` only apply within the same section, variables from `f:for` only inside the loop.
 
@@ -83,9 +95,12 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 - Never exclude classes with `#[WebhookMessage]` in `Services.yaml`, otherwise the message is not registered.
 - Do not declare reactions as `final`, the container needs a proxy.
 - Store `additional_headers` as an empty array, not as `NULL`.
-- Without their own `routing`, webhooks run immediately, that is in the visitor's request, and `HTTP.timeout` is 0. Put the message on `doctrine`, set a timeout, never trigger it inside a lock.
+- Without their own `routing`, webhooks run immediately, that is in the visitor's request. Put the message on `doctrine`, never trigger it inside a lock.
+- Change the record and `dispatch()` the message in the same transaction. Otherwise one of the two gets lost, or a mail leaves for a change that was rolled back.
 - `WebhookMessageHandler` catches errors and only logs them. A retry of the queue therefore does not happen.
 - A running worker (`messenger:consume`) keeps working with old code and old configuration. Restart it after every deployment.
+- A scheduled task that was killed (deployment, `ddev restart`) counts as running until `scheduler.maxLifetime` is over. That is 10 minutes here, a day in the Core. A task that needs longer needs a higher value.
+- Runs of `scheduler:run` may overlap: the queue takes most of a minute, and everything behind it waits.
 - Scheduled tasks with a command: pass values as text, lists separated by commas.
 - “Handled successfully” proves nothing. Test webhooks all the way to the real recipient.
 - The Core sets up neither retries nor a failure transport for the Doctrine transport. Configure both yourself and test with an unreachable target.
@@ -93,6 +108,8 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 ## Backend and permissions
 
 - Access consists of module, `tables_select`, `tables_modify`, fields, page permissions and language. Always check with the account `editor`, never only as administrator.
+- Own queries show drafts to visitors as soon as EXT:workspaces is installed, unless they use the `FrontendRestrictionContainer` or `t3ver_wsid = 0`. Test: change, copy, delete and translate every table as a draft, and compare the pages before and after.
+- Rights for a role apply to pages. Personal data of different roles (applications, complaints) belongs in different folders.
 - With EXT:workspaces, a group without `workspace_perms` cannot save anything live.
 - TYPO3 only creates the storage `fileadmin` as long as there is none. Create a private storage only afterwards, and check `is_public`, not just the number.
 - Read paths and names of modules from `Configuration/Backend/Modules.php`, they changed in version 14.

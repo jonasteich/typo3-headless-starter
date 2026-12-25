@@ -2,6 +2,22 @@
 
 New entries at the top. Every entry says what already exists and why that is not enough.
 
+## Checks for copies, SQL as text and the clock
+
+A project built from this starter over 25 hours by Claude Code (13 packages, 13,000 lines of PHP) passed PHPStan, Rector and the coding standard, but had the same three weaknesses in every new package: code of the package before under another name, conditions such as `hidden = 0` written by hand, and the clock of PHP, for which `ContractTest` needed a new replacement in almost every feature. The existing tools do not look for that.
+
+- `systemsdk/phpcpd` compares blocks and ignores the names of variables. With 60 tokens it found 11 places there and none here. The original `sebastian/phpcpd` is no longer maintained.
+- `spaze/phpstan-disallowed-calls` forbids functions and methods by configuration, instead of PHPStan rules of our own.
+- The tests run at a fixed time (`SiteTestCase::NOW`).
+
+## `tar` 8 for `@mapbox/node-pre-gyp`
+
+Nuxt brings `tar` 7 through `node-pre-gyp`, and the advisories are only fixed from version 8 on, which `npm audit fix` does not choose. The website does not unpack archives, but without the `overrides` in `package.json` the audit in CI would always be red and nobody would look at it. Remove it once `npm ls tar` shows version 8 without it.
+
+## Rules without paths
+
+Claude Code only loads rules with `paths` when it opens a matching file with its Read tool. In that project it wrote nearly all files through the shell, and not one of the rules was loaded that way. They are short, so they are always loaded now, also after the conversation has been summarised.
+
 ## Git hooks without a tool such as Husky
 
 Claude Code has its own hooks, but they only work if the session starts in the project folder. Git always runs `.githooks`, and `ddev setup` activates the folder with `core.hooksPath`. Husky would need Node.js on the computer and a `package.json` in the root directory.

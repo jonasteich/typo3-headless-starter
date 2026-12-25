@@ -75,7 +75,7 @@ If something is missing, end the session and start again here. The Git hooks wor
 | Building block | Purpose |
 |---|---|
 | `CLAUDE.md` | Order of standard, configuration, extension, own code; commands, conventions, steps for a new element |
-| `.claude/rules/` | Rules that are only loaded for matching files |
+| `.claude/rules/` | Rules for PHP, content elements, website and configuration, always loaded |
 | Skills `typo3-*` | The Dev Companion's approach for elements, modules, tests and the sitepackage |
 | Skill `pitfalls` | Bugs that slipped through in real projects |
 | Skill `forms` | Recipe for forms, login and protected files |
@@ -86,7 +86,7 @@ If something is missing, end the session and start again here. The Git hooks wor
 
 This is how a feature goes best:
 
-1. Describe one feature per session and branch, with the result for visitors and editors.
+1. Describe one feature per session and branch, with the result for visitors and editors. In a session with many features the code of the earlier ones gets summarised away, and Claude writes it again instead of sharing it.
 2. Have the plan shown and check which existing features it uses.
 3. Have it implemented, then `/acceptance`.
 4. Run `/code-review` in a new session. Whoever did not write the code finds more.

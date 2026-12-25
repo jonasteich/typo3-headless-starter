@@ -4,9 +4,15 @@
 ## Example: "ddev check", "ddev check cms" or "ddev check --quick frontend"
 ## Flags: [{"Name":"quick","Usage":"Only static checks, no tests and no build"}]
 set -euo pipefail
-quick=false
-[ "${1:-}" != --quick ] || { quick=true; shift; }
-side=${1:-all}
+quick=false side=all
+for argument in "$@"; do
+    case $argument in
+        --quick) quick=true ;;
+        cms|frontend) side=$argument ;;
+        # Otherwise a typing mistake would check something else than intended.
+        *) echo "Unknown: $argument. Usage: ddev check [--quick] [cms|frontend]" >&2; exit 1 ;;
+    esac
+done
 
 # Every script "check:…" of composer.json at the same time, with the output of those that fail
 static_checks() {

@@ -98,8 +98,19 @@ const id = useId()
 - **felogin, no redirect after login:** `showLogoutFormAfterLogin` takes precedence over `redirectMode`.
 - **“Forgot password”** shows the login form again afterwards. Confirm neutrally: “If there is an account, we have sent an email.”
 - **EXT:form without a selected form** took down the whole page. The selection is a required field.
+- **EXT:form accepts any text** for a selection, a radio button or a checkbox, and it ends up in mails. Add a validator with the offered values to every such field.
+- **The JSON of EXT:headless for EXT:form is the bare form definition:** errors without the order of the fields, skipped steps, no summary. Expect a decorator of your own, and plan for it.
+- **Labels in the form editor** are plain keys that are looked up in the `translationFiles` of the prototype. `LLL:EXT:…` is shown literally.
 - **All field types** that the form editor offers: render them or block them there.
 - **Mails without a request** (queue, scheduler, command) link to the CMS. Build links with `frontendBase` and search every mail in the test for the address of the CMS.
+
+## Accounts of visitors
+
+- A new email address or password needs the current password. Somebody at an open computer could otherwise take over the account through “Forgot password”. Tell the old address about the change.
+- A new address only counts after the click in the mail. The hash in the link contains the address, so a second request ends the first.
+- Every query contains the visitor. What belongs to somebody else answers exactly like what does not exist.
+- Whoever registers twice sees the same answer as the first time, otherwise anybody can find out who is registered.
+- Limit wrong passwords per account, not only at the login.
 
 ## Protected files
 
