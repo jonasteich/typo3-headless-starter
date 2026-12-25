@@ -13,6 +13,8 @@ use TYPO3\CMS\Core\Configuration\ConfigurationManager;
 use TYPO3\CMS\Core\Configuration\Loader\YamlFileLoader;
 use TYPO3\CMS\Core\Configuration\SiteWriter;
 use TYPO3\CMS\Core\Console\CommandRegistry;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\DateTimeAspect;
 use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Package\FailsafePackageManager;
@@ -27,6 +29,8 @@ abstract class SiteTestCase extends FunctionalTestCase
 {
     protected const string CMS = 'https://cms.example.com';
     protected const string WEBSITE = 'https://www.example.com';
+    /** A Wednesday. Always the same, so a date in a fixture does not make the tests fail tomorrow. */
+    protected const string NOW = '2030-05-15 12:00:00';
 
     protected array $configurationToUseInTestInstance = [
         'FE' => ['cacheHash' => ['enforceValidation' => true]],
@@ -44,6 +48,7 @@ abstract class SiteTestCase extends FunctionalTestCase
         $this->coreExtensionsToLoad = self::findExtensions('typo3-cms-framework');
         $this->testExtensionsToLoad = self::findExtensions('typo3-cms-extension');
         parent::setUp();
+        $this->travelTo((int)strtotime(self::NOW));
         foreach (glob(dirname(__DIR__, 4) . '/config/sites/*/config.yaml') ?: [] as $file) {
             $site = Yaml::parseFile($file);
             self::assertIsArray($site);
@@ -80,6 +85,18 @@ abstract class SiteTestCase extends FunctionalTestCase
             }
             $logIn();
         });
+    }
+
+    /** Everything afterwards happens at this moment, as far as the code asks the Context for the time. */
+    protected function travelTo(int $timestamp): void
+    {
+        foreach (['EXEC_TIME', 'SIM_EXEC_TIME'] as $name) {
+            $GLOBALS[$name] = $timestamp;
+        }
+        foreach (['ACCESS_TIME', 'SIM_ACCESS_TIME'] as $name) {
+            $GLOBALS[$name] = $timestamp - $timestamp % 60;
+        }
+        $this->get(Context::class)->setAspect('date', new DateTimeAspect(new \DateTimeImmutable('@' . $timestamp)));
     }
 
     protected function prepareDatabase(): void

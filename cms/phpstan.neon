@@ -7,3 +7,30 @@ parameters:
         - packages/*/Resources/*
         - packages/*/Configuration/*
     treatPhpDocTypesAsCertain: false
+    # With a good reason: @phpstan-ignore disallowed.method (Reason)
+    disallowedMethodCalls:
+        -
+            method:
+                - 'Doctrine\DBAL\Connection::executeQuery()'
+                - 'Doctrine\DBAL\Connection::executeStatement()'
+            message: 'SQL as text knows nothing about hidden, starttime, endtime, groups and workspaces.'
+            errorTip: 'Use the QueryBuilder, for visitors with the FrontendRestrictionContainer'
+            allowIn:
+                - packages/*/Tests/*
+    disallowedFunctionCalls:
+        -
+            function: 'time()'
+            message: 'tests cannot change the clock of PHP.'
+            errorTip: "Use the Context: getPropertyFromAspect('date', 'timestamp')"
+            allowIn:
+                - packages/*/Tests/*
+        -
+            function: 'date()'
+            message: 'without a timestamp it uses the clock of PHP, which tests cannot change.'
+            errorTip: "Pass the time of the Context: getPropertyFromAspect('date', 'timestamp')"
+            allowParamsAnywhereAnyValue:
+                -
+                    position: 2
+                    name: 'timestamp'
+            allowIn:
+                - packages/*/Tests/*

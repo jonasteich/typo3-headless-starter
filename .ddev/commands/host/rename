@@ -30,7 +30,7 @@ OLD_VENDOR=$(perl -ne 'print $1 if m{"name": "([a-z0-9]+)/site-package"}' cms/pa
 OLD_TITLE=$(perl -ne "print \$1 if /^websiteTitle: '(.*)'/" cms/config/sites/main/config.yaml)
 export OLD_NAME OLD_VENDOR OLD_TITLE NEW_NAME="$name" NEW_VENDOR="$vendor" NEW_TITLE="${title:-$OLD_TITLE}"
 
-# Only names in code: "vendor/", "vendor_", "Vendor\" and "T3CeVendor". The plain word in a sentence stays.
+# Only names in code: "vendor/", "vendor_", "vendor-", "Vendor\", "ns/Vendor/" in templates and "T3CeVendor". The plain word in a sentence stays.
 # Perl, because "sed -i" differs between macOS and Linux.
 git ls-files -z | xargs -0 perl -e '
     use strict;
@@ -41,8 +41,9 @@ git ls-files -z | xargs -0 perl -e '
         my $before = $text;
         $text =~ s{(?<![\w-])\Q$ENV{OLD_NAME}\E(?![\w-])}{$ENV{NEW_NAME}}g;
         $text =~ s{\Q$ENV{OLD_TITLE}\E}{$ENV{NEW_TITLE}}g unless $file =~ /\.md$/;
-        $text =~ s{(?<![\w/-])\Q$old\E(?=[/_])}{$new}g;
+        $text =~ s{(?<![\w/-])\Q$old\E(?=[/_-])}{$new}g;
         $text =~ s{(?<!\w)\u\Q$old\E(?=\\)}{\u$new}g;
+        $text =~ s{(?<=/ns/)\u\Q$old\E(?=/)}{\u$new}g;
         $text =~ s{\b(T3Ce|T3Bl)\u\Q$old\E(?=[A-Z]|\b)}{$1\u$new}g;
         next if $text eq $before;
         open(my $out, ">:raw", $file) or die "$file: $!"; print $out $text; close $out;

@@ -8,6 +8,8 @@ export default defineConfig({
   metadata: { cmsUrl: process.env.CMS_URL ?? 'https://cms.headless-starter.ddev.site' },
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  // The same as for actions. TYPO3 needs longer for the first request of a page when the computer is busy.
+  expect: { timeout: 10_000 },
   reporter: [['list']],
   use: {
     baseURL: process.env.BASE_URL ?? 'https://headless-starter.ddev.site',
@@ -24,6 +26,8 @@ export default defineConfig({
     {
       name: 'editors',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1500, height: 1000 } },
+      // One after the other: they share a session, and TYPO3 loses data of a session with two requests at once.
+      workers: 1,
       testMatch: /(backend|editor-.*)\.spec\.ts/,
       dependencies: ['desktop', 'mobile'],
     },

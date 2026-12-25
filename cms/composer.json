@@ -41,7 +41,9 @@
   "require-dev": {
     "phpstan/extension-installer": "^1.4",
     "saschaegerer/phpstan-typo3": "^3.1",
+    "spaze/phpstan-disallowed-calls": "^4.15",
     "ssch/typo3-rector": "^3.19",
+    "systemsdk/phpcpd": "^9.3",
     "typo3/coding-standards": "^0.9",
     "typo3/dev-companion": "dev-main#8bd22621417b6142fe334d056af2e761962cb9ed",
     "typo3/testing-framework": "^9"
@@ -76,6 +78,7 @@
       "@check:rector",
       "@check:blocks",
       "@check:fluid",
+      "@check:copies",
       "@test:functional"
     ],
     "check:cs": "php-cs-fixer check --diff",
@@ -83,6 +86,7 @@
     "check:rector": "rector process --dry-run --no-progress-bar",
     "check:blocks": "typo3 content-blocks:lint",
     "check:fluid": "typo3 fluid:analyze",
+    "check:copies": "phpcpd --fuzzy --min-lines 5 --min-tokens 60 --exclude Tests --exclude Configuration packages",
     "fix": [
       "rector process --no-progress-bar",
       "php-cs-fixer fix"
@@ -91,8 +95,9 @@
     "test:functional": "build/test.sh"
   },
   "scripts-descriptions": {
-    "check": "Run every static check and the functional tests",
+    "check": "Run every static check and all tests",
+    "check:copies": "Find code that exists twice, also with other names of variables. Move it into the site package",
     "fix": "Apply Rector rules and the coding standard",
-    "test": "Run the functional tests in parallel, or some of them: composer test -- --filter <name>"
+    "test": "Run unit and functional tests in parallel, or some of them: composer test -- --filter <name>"
   }
 }

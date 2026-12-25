@@ -8,10 +8,12 @@ description: Acceptance of a feature or change in this TYPO3 project before it c
 Green checks are not enough. Really try out every state, in the browser and as the person it affects. curl against TYPO3 does not count as evidence for the website.
 
 1. Read the change (`git diff`) and the original task. Is something missing, or has something been added that nobody wanted?
-2. If the Core can do some of it after all (order in `CLAUDE.md`), replace the code.
-3. Run `ddev exec build/deploy.sh`, `ddev check` and `ddev e2e`.
-4. Go through the states and fill in the log **while** you check.
-5. Fix findings, look for the same cause in all other places, write a test for each, and repeat step 3.
+2. Compare the new classes and components with those of the other packages. Is something there twice, with other names? Move it into the site package now, the third copy comes otherwise.
+3. If the Core can do some of it after all (order in `CLAUDE.md`), replace the code.
+4. Run `ddev exec build/deploy.sh`, `ddev check` and `ddev e2e`.
+5. Go through the states and fill in the log **while** you check.
+6. Fix findings, look for the same cause in all other places, write a test for each, and repeat step 4.
+7. A finding that can happen in the next feature as well becomes a check, a rule or an entry in `pitfalls`.
 
 ## Log
 
@@ -43,7 +45,8 @@ Mandatory and part of the report, one line per state. Evidence is a command with
 **Operations**
 
 - **Outage:** mail server off, TYPO3 not answering, search or webhook target slow (10 s) or gone. The visitor does not wait along.
-- **Time:** changes while the cache is filled, that is start time, end time, last day
+- **Time:** changes while the cache is filled, that is start time, end time, last day. Will the tests still pass tomorrow, or does a fixture contain today's date?
+- **Twice at the same moment:** the same request in parallel, not one after the other: last seat, same address, same report of another system
 - **Addresses:** no link to the CMS in mails, feeds and calendar files
 - **Logs:** `cms/var/log` and `ddev logs` without new errors
 - **Fresh installation:** only for changes to setup, configuration, packages or permissions: new clone, empty database, once with and once without `--example`, Production context

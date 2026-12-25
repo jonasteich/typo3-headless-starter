@@ -15,6 +15,10 @@
 - `ddev typo3 cache:flush`: after changes to TypoScript
 - `ddev build-frontend`: build and restart the website, `ddev dev-frontend`: with hot reload
 
+Read files in `cms/vendor` with `cat`, `grep` or the Read tool. `sed` is blocked there, even for reading.
+
+Only one of `ddev check`, `ddev e2e` and `composer test` at a time: they share the memory of Docker, two runs of `ddev e2e` also the session of the editor. “Unknown database” or “gone away” means that MariaDB was stopped for lack of memory: `ddev start`, then repeat.
+
 Always quote patterns in the shell (`--include='*.php'`), otherwise zsh aborts the whole command.
 
 ## How things are built here
@@ -35,8 +39,11 @@ Justify levels 3 and 4 with two sentences in `docs/decisions.md`: what already e
 
 1. A short plan. Every functional feature (events, portal) is its own extension under `cms/packages`.
 2. Build until TYPO3, JSON, Vue and the browser test work together. Only then commit and start the next one, never everything in TYPO3 first.
-3. Skill `acceptance`. The final report only states what has evidence, and names what is open first.
+3. Before the second feature, look at what the first one has that this one needs as well, and share it (`.claude/rules/php.md`).
+4. Skill `acceptance`. The final report only states what has evidence, and names what is open first.
 
+- Read the result of a check before you commit, in a call of its own. `ddev check | tail && git commit` commits even if the check failed: the pipe hides its exit code.
+- With more than one feature, keep `docs/progress.md`: state and evidence per feature, next step, open points, changed assertions. After a summary of the conversation it is the only thing you can rely on.
 - Make every new test fail on purpose once, otherwise it proves nothing.
 - Do not remove or loosen an assertion without knowing the cause and providing a replacement. Both go into the commit.
 

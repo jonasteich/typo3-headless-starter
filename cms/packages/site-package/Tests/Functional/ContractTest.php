@@ -97,7 +97,8 @@ final class ContractTest extends SiteTestCase
         $this->renumber($value, $uids);
         $json = json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
         // The names of processed files depend on the installation.
-        $json = (string)preg_replace('/(csm_\w+?)_[0-9a-f]{10}\./', '$1_hash.', $json);
+        $json = (string)preg_replace('/(csm_[\w-]+?)_[0-9a-f]{10}\./', '$1_hash.', $json);
+        self::assertStringNotContainsString('Oops, an error occurred', $json, 'An element failed, and the rest of the page hides it');
         self::assertStringNotContainsString('[Translate to', $json, 'The Core added this to a text nobody has translated. Set the text in ExamplePages.php after localize()');
         $file = self::FIXTURES . $name . '.json';
         if (getenv('UPDATE_FIXTURES')) {

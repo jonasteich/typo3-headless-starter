@@ -9,6 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  # On its own: a new advisory says nothing about the change, and nobody can fix it in a feature.
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - run: composer audit --locked
+        working-directory: cms
+      - if: always()
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: frontend
+
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

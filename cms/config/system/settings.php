@@ -30,7 +30,7 @@ return [
             'showCheckIntegrityInfoInReportsSeconds' => '86400',
         ],
         'scheduler' => [
-            'maxLifetime' => '1440',
+            'maxLifetime' => '10',
         ],
     ],
     'FE' => [
@@ -45,6 +45,11 @@ return [
         'processor' => 'ImageMagick',
         'processor_enabled' => true,
         'processor_path' => '/usr/bin/',
+    ],
+    'HTTP' => [
+        // Seconds. Without a limit TYPO3 waits for another system forever.
+        'connect_timeout' => 5,
+        'timeout' => 10,
     ],
     'LANG' => [
         'availableLocales' => [

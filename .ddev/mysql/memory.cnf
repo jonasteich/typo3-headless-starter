@@ -1,0 +1,3 @@
+# The default of DDEV is 1 GB. On a computer with several projects the system then stops MariaDB in the middle of the tests.
+[mysqld]
+innodb_buffer_pool_size = 256M
