@@ -34,7 +34,9 @@ static_checks() {
 
 if [ "$side" != frontend ]; then
     cd /var/www/html/cms
-    if $quick; then static_checks; else composer check; fi
+    # Reports everything that fails, "composer check" stops at the first.
+    static_checks
+    $quick || composer test
 fi
 if [ "$side" != cms ]; then
     cd /var/www/html/frontend

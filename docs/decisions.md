@@ -40,7 +40,7 @@ The module can talk to TYPO3 directly from the browser. Then the API would be pu
 
 ## Own components instead of those of the module
 
-Only components with gaps are replaced: `T3Renderer` (otherwise a faulty element leads to error 500), `T3HtmlParser`, `T3Link` and `T3CeUploads` (links to files), `T3CeHeader` (second `h1`), `MediaYoutube` and `MediaVimeo` (load without consent). Everything else comes from the module.
+Only components with gaps are replaced: `T3Renderer` (otherwise a faulty element leads to error 500), `T3HtmlParser`, `T3Link` and `T3CeUploads` (links to files), `T3CeHeader` (second `h1`), `T3CeTable` (wide tables, scope of headings), `MediaImage` (`alt` of decorative images), `MediaYoutube` and `MediaVimeo` (load without consent), and the page itself in `T3Page.vue` (loads again for every parameter). Everything else comes from the module.
 
 ## Content Security Policy without `nuxt-security`
 

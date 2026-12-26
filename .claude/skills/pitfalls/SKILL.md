@@ -39,7 +39,6 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 - Your own cache tags have to be flushed when saving in the backend. Test: change it with `SiteTestCase::write()`, then check the output. The page cache is active in the tests. Make the test fail once without the tag.
 - Do not use `config.sendCacheHeaders = 1`. TYPO3 cannot flush the cache of the browsers. For proxies there is `sendCacheHeadersForSharedCaches`.
 - “Show until” is the Core field `endtime`. It also limits the page cache, a date field of your own does not. The Core stores a date without a time as 00:00, so the last day would be missing. It has to count in full.
-
 - Menus and teasers show pages from anywhere, but the Core limits the cache only by the elements of the page and by folders in `config.cache`. For everything else: `ModifyCacheLifetimeForPageEvent`. Round up to the next full minute, TYPO3 compares with full minutes.
 - TYPO3 reads the clock once per process. A worker or a long command therefore keeps working with the time it started at, and mails said “new” about something long over. Renew the date aspect before every message.
 - `new \DateTimeImmutable('@' . $timestamp)` always has the time zone UTC, and `f:format.date` does not convert such objects. Add `->setTimezone(new \DateTimeZone(date_default_timezone_get()))`.
@@ -61,7 +60,6 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 - Create DTOs for Extbase forms with constructor promotion and default values.
 - Numbers from people: “1.234”, “74,5” and “74.5” are different cases. Removing only dots turns 74.5 into the number 745. Reject ambiguous input.
 - Read `$supportedOptions` before using a validator. `NumberRange` knows `notInRangeMessage`, not `message`.
-
 - `Count` in EXT:form rejects every upload of several files in TYPO3 14.3: it receives each file individually before saving. Use your own validator that lets `PseudoFile` through.
 - Rector (`ExtbaseActionsWithRedirectMustReturnResponseInterfaceRector`) puts `return` before `PluginUtility::redirect()` of EXT:headless, which never returns. Skip the rule in `rector.php` in that case.
 
@@ -119,6 +117,14 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 - TYPO3 only creates the storage `fileadmin` as long as there is none. Create a private storage only afterwards, and check `is_public`, not just the number.
 - Read paths and names of modules from `Configuration/Backend/Modules.php`, they changed in version 14.
 - `Resources/Public` of every extension needs at least one file in Git. Otherwise the asset links are missing after `composer install` and the page module breaks.
+
+## Messages in `cms/var/log` that are no error
+
+Read the log with `ddev exec`, on the computer it arrives some seconds later.
+
+- `Failed to post-process cacheable content for headless SEO meta tags`, `JsonException`: EXT:headless tries to read the sitemap, which is XML, as JSON.
+- `localize.typo3.org … 404`: there is no language pack for this extension, as for every package of the project.
+- `writeUC: skipped for CLI user`: a command on the console, which has no settings to save.
 
 ## Personal data
 

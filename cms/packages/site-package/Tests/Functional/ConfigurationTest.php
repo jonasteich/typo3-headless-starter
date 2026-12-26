@@ -40,15 +40,47 @@ final class ConfigurationTest extends TestCase
             $definitions = Yaml::parseFile($file);
             $labels = dirname($file) . '/labels.xlf';
             $texts = is_file($labels) ? (string)file_get_contents($labels) : '';
-            foreach (['settings' => 'settings', 'categories' => 'categories'] as $key => $prefix) {
+            foreach (['settings', 'categories'] as $key) {
                 foreach ($definitions[$key] ?? [] as $identifier => $definition) {
-                    if (!isset($definition['label']) && !str_contains($texts, '"' . $prefix . '.' . $identifier . '"')) {
-                        $problems[] = sprintf('%s: add <trans-unit id="%s.%s"> to labels.xlf next to it', $name, $prefix, $identifier);
+                    if (!isset($definition['label']) && !str_contains($texts, '"' . $key . '.' . $identifier . '"')) {
+                        $problems[] = sprintf('%s: add <trans-unit id="%s.%s"> to labels.xlf next to it', $name, $key, $identifier);
                     }
                 }
             }
         }
         self::assertSame([], $problems, "Without labels.xlf every page of the website answers with 500:\n- " . implode("\n- ", $problems));
+    }
+
+    #[Test]
+    public function packagesAreKnownToComposerAndTheContainer(): void
+    {
+        $project = $this->readJson(self::PACKAGES . '../composer.json');
+        $problems = [];
+        foreach ($this->findFiles('*/composer.json') as $name => $file) {
+            $directory = dirname($file);
+            $package = (string)$this->readJson($file)['name'];
+            if (!isset($project['require'][$package])) {
+                $problems[] = sprintf('%s: TYPO3 does not load the package. Run: composer require %s:@dev', $name, $package);
+            }
+            if (is_dir($directory . '/Classes') && !is_file($directory . '/Configuration/Services.yaml')) {
+                $problems[] = sprintf('%s: add Configuration/Services.yaml, as in the site package. Commands, listeners, setup steps and examples are ignored without it', $name);
+            }
+            $tests = 'packages/' . basename($directory) . '/Tests/';
+            if (is_dir($directory . '/Tests') && !in_array($tests, $project['autoload-dev']['psr-4'], true)) {
+                $problems[] = sprintf('%s: add "%s" to "autoload-dev" in cms/composer.json, then run: composer dump-autoload', $name, $tests);
+            }
+        }
+        self::assertSame([], $problems, "Parts of a package do not work, and nothing else reports it:\n- " . implode("\n- ", $problems));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function readJson(string $file): array
+    {
+        $json = json_decode((string)file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($json);
+        return $json;
     }
 
     /**
