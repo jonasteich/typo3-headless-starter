@@ -1,0 +1,13 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Preview"/>
+
+<f:section name="Content">
+    <f:for each="{data.items}" as="card">
+        <p>
+            <f:if condition="{card.image}"><f:image image="{card.image}" width="64c" height="48c"/></f:if>
+            <strong>{card.title}</strong><br/>
+            {card.text -> f:format.crop(maxCharacters: 80)}
+        </p>
+    </f:for>
+</f:section>
+</html>

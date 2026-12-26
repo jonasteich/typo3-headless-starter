@@ -13,7 +13,7 @@ The path through Nuxt is finished, you build the TYPO3 side and the component:
 
 ## Order
 
-1. Install the extension, look at the JSON for **three** cases and record it as a fixture in `ContractTest`: empty, rejected by the server, successful.
+1. Install the extension, look at the JSON for **three** cases and record it as a fixture with `assertMatchesFixture()` in a test of your package: empty, rejected by the server, successful. Replace tokens and random names first, they are new in every answer.
 2. Write types from this JSON. Errors are usually lists per field, not one text. `npm run typecheck` compares them with the fixtures.
 3. Component following the pattern below. Always take field names and encrypted fields from the JSON, never write them yourself.
 4. Browser test: wrong input, then correct input, log out, back. **Never check with curl only**: curl against TYPO3 has the cookies that the browser may never get. Also, “wrong password” looks exactly like a broken login, only a successful one proves something.
@@ -97,6 +97,11 @@ const id = useId()
   The fields are then under `data.form.elements`, but without labels. Take texts from `useLabels()` or write your own templates.
 - **felogin, no redirect after login:** `showLogoutFormAfterLogin` takes precedence over `redirectMode`.
 - **“Forgot password”** shows the login form again afterwards. Confirm neutrally: “If there is an account, we have sent an email.”
+- **`NotEmpty` of EXT:form accepts spaces.** Trim before the validation (`BeforeRenderableIsValidatedEvent`).
+- **A failed finisher** still has the status `success` in EXT:headless, with an error text as HTML. Give it a template of its own that says so.
+- **Uploads end up in public:** `saveToFileMount` with a folder that does not exist silently falls back to `fileadmin/user_upload`. Create a private storage in a `SetupStep`, delete the files after sending, and those of rejected attempts with the scheduled command `form:cleanup:uploads`.
+- **A silent mail server:** PHP waits 60 seconds, `server/utils/cms.ts` 20. Visitors read that sending failed, and the mail leaves afterwards. Set `default_socket_timeout` to less than 20.
+- **Confirmations repeat nothing visitors have typed.** Otherwise anybody can send spam to other people with your address as sender.
 - **EXT:form without a selected form** took down the whole page. The selection is a required field.
 - **EXT:form accepts any text** for a selection, a radio button or a checkbox, and it ends up in mails. Add a validator with the offered values to every such field.
 - **The JSON of EXT:headless for EXT:form is the bare form definition:** errors without the order of the fields, skipped steps, no summary. Expect a decorator of your own, and plan for it.

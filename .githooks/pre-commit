@@ -3,13 +3,17 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
+# Otherwise Git writes "schl\303\274ssel.pem", in quotes, and no pattern below matches.
+git() { command git -c core.quotePath=false "$@"; }
+
 secret=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(\.env(\..*)?|auth\.json|id_(rsa|ed25519|ecdsa)|[^/]*\.(pem|key|p12|pfx))$' | grep -vE '\.(example|dist)$')
 if [ -n "$secret" ]; then
     printf 'These files usually contain secrets and do not belong into Git:\n%s\nUnstage them with "git restore --staged <file>" and add them to .gitignore.\n' "$secret" >&2
     exit 1
 fi
-# The values themselves, wherever they were copied to
-if [ -f .ddev/.env.web ] && git diff --cached | grep -E '^\+' | grep -qF -f <(sed -n 's/^[A-Z0-9_]*=\(.\{16,\}\)$/\1/p' .ddev/.env.web); then
+# The values themselves, wherever they were copied to. Not "grep -q": it stops at the first match, the "git diff" before
+# it then fails for a large commit, and with "pipefail" that would count as "no secret".
+if [ -f .ddev/.env.web ] && git diff --cached | grep -E '^\+' | grep -F -f <(sed -n 's/^[A-Z0-9_]*=\(.\{16,\}\)$/\1/p' .ddev/.env.web) >/dev/null; then
     echo 'The commit contains a secret of .ddev/.env.web. Read it from the environment variable instead.' >&2
     exit 1
 fi
@@ -18,11 +22,12 @@ fi
 removed=$(git diff --cached -U0 -- '*.spec.ts' '*.test.ts' '*Test.php' '*TestCase.php' | awk '
     /^(---|\+\+\+) / { next }
     { line = substr($0, 2); gsub(/^[ \t]+/, "", line) }
-    /^-.*(expect\(|expect\.|(self::|static::|\$this->)assert)/ { gone[++count] = line }
+    /^-.*(expect\(|expect\.|(self::|static::|\$this->)assert|#\[Test\])/ { gone[++count] = line }
     /^\+/ { added[line] = 1 }
+    /^\+.*(\.(skip|fixme|only|todo)\(|markTest(Skipped|Incomplete))/ { print "  " line }
     END { for (i = 1; i <= count; i++) if (!(gone[i] in added)) print "  " gone[i] }')
 if [ -n "$removed" ]; then
-    printf 'WARNING: this commit removes or changes assertions. Name the cause and the replacement in the commit message:\n%s\n' "$removed" >&2
+    printf 'WARNING: this commit removes, changes or skips assertions. Name the cause and the replacement in the commit message:\n%s\n' "$removed" >&2
 fi
 
 changed=$(git diff --cached --name-only)
@@ -30,5 +35,10 @@ parts=''
 grep -qE '^(cms|frontend/tests/fixtures)/' <<< "$changed" && parts="$parts cms"
 grep -qE '^frontend/' <<< "$changed" && parts="$parts frontend"
 [ -n "$parts" ] || exit 0
+# shellcheck disable=SC2086
+unstaged=$(git diff --name-only -- ${parts/cms/cms frontend/tests/fixtures}; git ls-files --others --exclude-standard -- $parts)
+if [ -n "$unstaged" ]; then
+    printf 'WARNING: the checks see these changes too, but they are not in the commit. It may be incomplete:\n%s\n' "$unstaged" >&2
+fi
 # shellcheck disable=SC2086
 .githooks/checks.sh --quick $parts || { echo 'Nothing was committed.' >&2; exit 1; }

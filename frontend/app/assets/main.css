@@ -33,6 +33,15 @@ img { display: block; max-width: 100%; height: auto; }
     .teaser--image { grid-template-columns: 1fr 1fr; align-items: center; }
 }
 
+/* As many next to each other as fit, one below the other on a phone. */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.cards__item { overflow: hidden; border: 1px solid var(--line); border-radius: .5rem; }
+.cards__item img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.cards__text { padding: 1rem; overflow-wrap: anywhere; }
+.cards__text h3 { margin-top: 0; }
+.cards__text p { margin: 0; }
+.cards__lines { white-space: pre-line; }
+
 .preview { margin: 0; padding: .5rem 1rem; background: #ffe9a8; text-align: center; }
 .subheader { font-size: 1.125rem; }
 figure { margin: 0; }

@@ -36,7 +36,7 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 ## Caching and time
 
 - Time-dependent output needs a cache lifetime up to the next change. That also applies to lists, feeds and teasers on other pages.
-- Your own cache tags have to be flushed when saving in the backend. Test: change in the backend, then check the output without flushing the cache.
+- Your own cache tags have to be flushed when saving in the backend. Test: change it with `SiteTestCase::write()`, then check the output. The page cache is active in the tests. Make the test fail once without the tag.
 - Do not use `config.sendCacheHeaders = 1`. TYPO3 cannot flush the cache of the browsers. For proxies there is `sendCacheHeadersForSharedCaches`.
 - “Show until” is the Core field `endtime`. It also limits the page cache, a date field of your own does not. The Core stores a date without a time as 00:00, so the last day would be missing. It has to count in full.
 
@@ -47,7 +47,8 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 
 ## Database and Extbase
 
-- `Connection::select()` applies the default restrictions and does not find hidden records.
+- `Connection::select()` and `count()` apply the default restrictions and do not find hidden or disabled records. A setup step that looks for an existing one this way creates it again on every deployment.
+- `GROUP BY`, `MIN` and joins for lists: records that start later matter for the cache lifetime, so remove the restrictions there, but never in the query visitors see.
 - `QueryBuilder::forUpdate()` lost the lock without an error message. Test row locks with two simultaneous requests.
 - Double clicks and parallel workers: a unique key in the database plus `UniqueConstraintViolationException`, or a row lock. “Select first, then insert” is not enough.
 - MariaDB in the tests is as strict as in production: no column outside of `GROUP BY`, no index on a `LONGTEXT` column. Extbase creates such a column for relations without a `type` of their own, so define it in `ext_tables.sql`.
@@ -66,9 +67,13 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 
 ## Translations and slugs
 
+- Fallback to another translation (French → English): `fallbackType: strict` with `fallbacks: '1'`. The type `fallback` also shows what exists in the default language only.
+- With such a fallback, an English element appears on the French page without the entries of its collection: the Core looks for a French translation of records that are English already. A listener for `BeforeRecordLanguageOverlayEvent` has to set the language of the record as content language. Test an element, its collection and its image.
 - In `limitToPages` also check `page["l10n_parent"]`, otherwise translated detail pages answer with 404.
 - `uniqueInSite` and `uniqueInPid` check nothing if the folder lies outside every site. Use `unique` there and test with two identical titles.
-- Read relations such as categories from the original record (`l10n_parent = 0`), otherwise topics are missing or appear twice in translations.
+- `pages.categories` has no `l10n_mode` in the Core: a translation keeps the categories it was created with. Set `l10n_mode = exclude` in TCA, or read them from the original record (`l10n_parent = 0`).
+- A list of pages (`headless-database-query`) also contains those without a translation, even with `fallbackType: strict`, and their link is empty. Remove them.
+- TYPO3 suggests `translate-to-english-…` as slug of a translated page. Editors have to renew it after changing the title.
 - Slugs in imported translations: leave the field empty, otherwise the German one stays.
 - Route aspects: static ranges must not have more than 10,000 combinations. Unknown values have to answer 404, not 200 with everything.
 - hreflang and the sitemap are generated separately for each language. Check every language, also for drafts and records without a translation.
@@ -101,7 +106,7 @@ Read the skill `forms`. The POST path and cookies are solved in the starter, EXT
 - A running worker (`messenger:consume`) keeps working with old code and old configuration. Restart it after every deployment.
 - A scheduled task that was killed (deployment, `ddev restart`) counts as running until `scheduler.maxLifetime` is over. That is 10 minutes here, a day in the Core. A task that needs longer needs a higher value.
 - Runs of `scheduler:run` may overlap: the queue takes most of a minute, and everything behind it waits.
-- Scheduled tasks with a command: pass values as text, lists separated by commas.
+- Scheduled tasks with a command: pass values as text, lists separated by commas. Create them with `RecordWriter`, `SchedulerTaskRepository::add()` fails for arguments that are lists. A start time is mandatory.
 - “Handled successfully” proves nothing. Test webhooks all the way to the real recipient.
 - The Core sets up neither retries nor a failure transport for the Doctrine transport. Configure both yourself and test with an unreachable target.
 

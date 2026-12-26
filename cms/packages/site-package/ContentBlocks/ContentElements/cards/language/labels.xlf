@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="labels.xlf" product-name="site_package">
+        <body>
+            <trans-unit id="title">
+                <source>Cards</source>
+            </trans-unit>
+            <trans-unit id="description">
+                <source>Heading and any number of cards with image, text and link</source>
+            </trans-unit>
+            <trans-unit id="items.label">
+                <source>Cards</source>
+            </trans-unit>
+            <trans-unit id="items.title.label">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="items.text.label">
+                <source>Text</source>
+            </trans-unit>
+            <trans-unit id="items.image.label">
+                <source>Image</source>
+            </trans-unit>
+            <trans-unit id="items.image.description">
+                <source>Optional. Fill in the alternative text.</source>
+            </trans-unit>
+            <trans-unit id="items.link.label">
+                <source>Link</source>
+            </trans-unit>
+            <trans-unit id="items.link.description">
+                <source>Optional. The title becomes the link.</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

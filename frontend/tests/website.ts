@@ -3,6 +3,7 @@ import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { Readable } from 'node:stream'
 import { setTimeout } from 'node:timers/promises'
 import { text } from 'node:stream/consumers'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +17,8 @@ export interface CmsAnswer {
   body?: unknown
   /** TYPO3 waits with this answer until it has received a request for this path. */
   after?: string
+  /** Instead of the body: a file with this many megabytes */
+  stream?: number
 }
 
 /** An answer TYPO3 really gave, written by ContractTest.php. A new copy each time, so tests can change it. */
@@ -31,9 +34,12 @@ export function toText(html: string, attributes = false): string {
     .replace(/&nbsp;|\s+/g, ' ')
 }
 
-/** Texts of editors in an answer, by the usual names of their fields. */
+/** Values that visitors do not read. Every other text has to be on the page, so add new names of technical fields here. */
+const TECHNICAL = /^(type|id|href|linkText|target|\w*url\w*|\w*(position|layout|class|identifier|type)|horizontal|vertical|extension|filename|size|date)$/i
+
+/** Texts of editors in an answer. */
 export function collectTexts(value: unknown, name = ''): string[] {
-  if (typeof value === 'string') return /^(header|subheader|title|label|text|bodytext|\w*Caption)$/.test(name) ? [toText(value).trim()] : []
+  if (typeof value === 'string') return TECHNICAL.test(name) ? [] : [toText(value).trim()]
   if (!value || typeof value !== 'object') return []
   const HIDDEN = 100
   return Object.entries(value).flatMap(([key, child]) => key === 'header' && 'headerLayout' in value && value.headerLayout === HIDDEN ? [] : collectTexts(child, Array.isArray(value) ? name : key))
@@ -44,10 +50,22 @@ export async function startWebsite() {
   const answers = new Map<string, CmsAnswer>()
   const requests: { url: string, headers: IncomingMessage['headers'], method: string, body: string }[] = []
 
+  let streamed = 0
+  let aborted = false
+
   const cms = createServer(async (request: IncomingMessage, response: ServerResponse) => {
     requests.push({ url: request.url!, headers: request.headers, method: request.method!, body: await text(request) })
-    const { status = 200, type = 'application/json; charset=utf-8', headers, body, after } = answers.get(request.url!) ?? { status: 404, body: fixture('not-found') }
+    const { status = 200, type = 'application/json; charset=utf-8', headers, body, after, stream } = answers.get(request.url!) ?? { status: 404, body: fixture('not-found') }
     while (after && !requests.some(({ url }) => url === after) && !response.destroyed) await setTimeout(10)
+    if (stream) {
+      const megabyte = Buffer.alloc(1024 * 1024)
+      response.on('close', () => aborted = !response.writableFinished)
+      const file = Readable.from((function* () {
+        for (; streamed < stream; streamed++) yield megabyte
+      })())
+      file.pipe(response.writeHead(status, { 'content-type': type, 'content-length': stream * megabyte.length }))
+      return
+    }
     if (body === undefined) return request.socket.destroy()
     response.writeHead(status, { 'content-type': type, ...headers })
     response.end(typeof body === 'string' ? body : JSON.stringify(body))
@@ -71,10 +89,15 @@ export async function startWebsite() {
   return {
     requests,
     log: () => log,
+    /** What TYPO3 has sent of the last file with "stream", in megabytes, and whether that ended early */
+    streamed: () => streamed,
+    aborted: () => aborted,
     reset() {
       answers.clear()
       requests.length = 0
       log = ''
+      streamed = 0
+      aborted = false
       answers.set('/?type=834', { body: fixture('initial-data') })
       answers.set('/en?type=834', { body: fixture('en-initial-data') })
       answers.set('/en/?type=834', { body: fixture('en-initial-data') })

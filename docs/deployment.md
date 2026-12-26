@@ -1,5 +1,11 @@
 # Operations
 
+## What the servers need
+
+- TYPO3: PHP 8.4 with the extensions `composer check-platform-reqs` names, ImageMagick or GraphicsMagick, MariaDB 10.11 (the version CI tests) or another database TYPO3 14 supports. The web server delivers `cms/public` only, never `cms`. Apache uses `public/.htaccess`, for nginx `.ddev/nginx_full` shows the rules.
+- Website: Node.js 24 as a service, behind a proxy with TLS.
+- `cms/public/fileadmin` and `cms/var` belong to the installation, not to a release: keep them if every release has a folder of its own. Everything else comes from Git and `composer install`.
+
 ## Environment variables
 
 ### TYPO3 (`cms/`)
@@ -30,7 +36,7 @@ Nuxt reads the variables at startup, not during the build. The same build runs i
 | `NUXT_CMS_INTERNAL_URL` | only if the server reaches TYPO3 under another address, such as in an internal network |
 | `PORT`, `HOST` | address Nuxt listens on. The default is port 3000. |
 
-A proxy with TLS sits in front of the Nuxt server. It sets `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself and takes no values from the visitor.
+A proxy with TLS sits in front of the Nuxt server. It sets `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` itself and takes no values from the visitor. TYPO3 takes the last address in `X-Forwarded-For` as the visitor. With a CDN in front of the proxy that would be the CDN: let the proxy replace the header by the address of the visitor. All limits per visitor depend on it.
 
 Visitors do not need TYPO3. Access to the address of the CMS can be restricted to editors and the Nuxt server.
 
@@ -64,6 +70,10 @@ cd frontend && npm ci && npm run build      # then restart the service
 Both commands print `TODO` at the end if permissions have to be decided. Editors only see new tables once `Configuration/Editors.yaml` of their package names them under `tables`. Personal data belongs under `restrictedTables`.
 
 Whatever administrators have removed from or additionally given to the group `Editor` stays that way on every deployment.
+
+## Back to the previous version
+
+Deploy the previous commit the same way. `build/deploy.sh` adds and changes tables and columns but never removes any, so the older version still finds its own. What a newer version has changed in the content does not come back: for that, restore the backup of the database made before the deployment.
 
 ## Cron job
 

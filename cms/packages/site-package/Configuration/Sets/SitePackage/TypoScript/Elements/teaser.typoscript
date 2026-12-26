@@ -17,20 +17,7 @@ tt_content.starter_teaser {
     image.dataProcessing.10 {
       references.fieldName = starter_teaser_image
       as = image
-      processingConfiguration {
-        maxWidth = 1280
-        fileExtension = webp
-        legacyReturn = 0
-        returnFlattenObject = 1
-        properties {
-          flatten = 1
-          includeOnly = alternative, width, height
-        }
-        autogenerate.urlSmall {
-          factor = 0.5
-          fileExtension = webp
-        }
-      }
+      processingConfiguration < lib.contentImage
     }
 
     link = TEXT

@@ -38,6 +38,26 @@ final class SetupProjectCommandTest extends SiteTestCase
     }
 
     #[Test]
+    public function renewedExamplesReplaceTheOldOnesOnly(): void
+    {
+        $this->runCommand('project:setup', ['--example' => true]);
+        $pages = $this->getConnectionPool()->getConnectionForTable('pages');
+        $content = $this->getConnectionPool()->getConnectionForTable('tt_content');
+        $count = static fn(): array => [$pages->count('*', 'pages', ['deleted' => 0]), $content->count('*', 'tt_content', ['deleted' => 0])];
+        $this->write(['pages' => ['NEW1' => ['pid' => 1, 'title' => 'Page of an editor', 'slug' => '/editor', 'hidden' => 0]]]);
+        $before = $count();
+        $content->update('tt_content', ['header' => 'Older example'], ['header' => 'Teaser mit allen Feldern']);
+
+        $output = $this->runCommand('project:setup', ['--renew-example' => true]);
+
+        self::assertStringContainsString('Created again: ', $output);
+        self::assertSame($before, $count());
+        self::assertSame(0, $content->count('*', 'tt_content', ['header' => 'Older example', 'deleted' => 0]));
+        self::assertStringContainsString('Teaser mit allen Feldern', json_encode($this->fetchJson('/beispiele'), JSON_THROW_ON_ERROR));
+        $this->fetchJson('/editor');
+    }
+
+    #[Test]
     public function editorsMayUseEveryElementTheWebsiteKnows(): void
     {
         $this->runCommand('project:setup');
@@ -97,7 +117,7 @@ final class SetupProjectCommandTest extends SiteTestCase
         }
 
         self::assertSame($before, [$count('pages'), $count('tt_content'), $count('sys_file_reference')]);
-        self::assertStringContainsString('Example pages created', $this->runCommand('project:setup', ['--example' => true]));
+        self::assertStringContainsString('Created: ', $this->runCommand('project:setup', ['--example' => true]));
     }
 
     /**

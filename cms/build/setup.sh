@@ -6,6 +6,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD (at least 8 characters, upper and lower case, digit, special character)}"
+# TYPO3 checks this too, but only after it has created the tables, and the next attempt needs an empty database.
+for pattern in '.{8}' '[A-Z]' '[a-z]' '[0-9]' '[^A-Za-z0-9]'; do
+    grep -qE "$pattern" <<< "$ADMIN_PASSWORD" || { echo 'ADMIN_PASSWORD needs at least 8 characters, upper and lower case, digit, special character' >&2; exit 1; }
+done
 
 # "typo3 setup" replaces settings.php by factory settings, but ours belongs to the project.
 settings=config/system/settings.php

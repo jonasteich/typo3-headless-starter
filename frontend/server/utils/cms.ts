@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 
 /** What TYPO3 may see of a request. Everything else ends here, above all Host and Origin. */
-const FORWARDED = ['accept-language', 'cookie', 'if-modified-since', 'if-none-match', 'range', 'user-agent']
+const FORWARDED = ['accept-language', 'cookie', 'if-modified-since', 'if-none-match', 'if-range', 'range', 'user-agent']
 
 /** Parameters TYPO3 knows. Others, such as those of campaigns, would make it answer 404. */
 const PARAMETER = /^(type|cHash|tx_\w+(\[\w*\])*)$/
@@ -41,6 +41,9 @@ export async function requestCms(event: H3Event, path: string, accept: string, f
     accept,
     // Otherwise the length in the answer would not match the body, which fetch() decompresses.
     'accept-encoding': 'identity',
+    // fetch() would reuse idle connections for longer than many web servers keep them (nginx in DDEV: 2 seconds). A
+    // request at the moment they are closed fails, and a form must not be sent twice.
+    'connection': 'close',
     'host': publicUrl.host,
     'x-forwarded-host': publicUrl.host,
     'x-forwarded-proto': publicUrl.protocol.slice(0, -1),

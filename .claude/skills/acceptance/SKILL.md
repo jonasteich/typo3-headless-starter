@@ -10,7 +10,7 @@ Green checks are not enough. Really try out every state, in the browser and as t
 1. Read the change (`git diff`) and the original task. Is something missing, or has something been added that nobody wanted?
 2. Compare the new classes and components with those of the other packages. Is something there twice, with other names? Move it into the site package now, the third copy comes otherwise.
 3. If the Core can do some of it after all (order in `CLAUDE.md`), replace the code.
-4. Run `ddev exec build/deploy.sh`, `ddev check` and `ddev e2e`.
+4. Run `ddev exec build/deploy.sh --renew-example`, then `.githooks/checks.sh cms frontend e2e`. The stop hook does not repeat what has passed there.
 5. Go through the states and fill in the log **while** you check.
 6. Fix findings, look for the same cause in all other places, write a test for each, and repeat step 4.
 7. A finding that can happen in the next feature as well becomes a check, a rule or an entry in `pitfalls`.
@@ -51,8 +51,8 @@ Mandatory and part of the report, one line per state. Evidence is a command with
 - **Logs:** `cms/var/log` and `ddev logs` without new errors
 - **Fresh installation:** only for changes to setup, configuration, packages or permissions: new clone, empty database, once with and once without `--example`, Production context
 
-**Looking:** a screenshot of every new page on phone and desktop. The tests already check empty fields, dead links, axe, overflow, console and errors in page rendering for all pages, but not whether it looks good.
+**Looking:** `ddev screenshot <path>` for every new page, on phone and desktop. The tests already check empty fields, dead links, axe, overflow, console and errors in page rendering for all pages, but not whether it looks good.
 
 ## Report
 
-First what is open or not checked, then the log. “Complete” and “everything works” never appear in the report. Name removed or loosened assertions one by one, with their cause.
+First what is open or not checked, then the log. “Complete” and “everything works” never appear in the report. Name removed or loosened assertions one by one, with their cause, tests you have never seen fail, and every decision you made in place of the client.

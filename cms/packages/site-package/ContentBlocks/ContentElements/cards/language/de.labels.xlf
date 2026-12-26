@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="labels.xlf" product-name="site_package">
+        <body>
+            <trans-unit id="title" approved="yes">
+                <source>Cards</source>
+                <target>Karten</target>
+            </trans-unit>
+            <trans-unit id="description" approved="yes">
+                <source>Heading and any number of cards with image, text and link</source>
+                <target>Überschrift und beliebig viele Karten mit Bild, Text und Link</target>
+            </trans-unit>
+            <trans-unit id="items.label" approved="yes">
+                <source>Cards</source>
+                <target>Karten</target>
+            </trans-unit>
+            <trans-unit id="items.title.label" approved="yes">
+                <source>Title</source>
+                <target>Titel</target>
+            </trans-unit>
+            <trans-unit id="items.text.label" approved="yes">
+                <source>Text</source>
+                <target>Text</target>
+            </trans-unit>
+            <trans-unit id="items.image.label" approved="yes">
+                <source>Image</source>
+                <target>Bild</target>
+            </trans-unit>
+            <trans-unit id="items.image.description" approved="yes">
+                <source>Optional. Fill in the alternative text.</source>
+                <target>Optional. Bitte Alternativtext ausfüllen.</target>
+            </trans-unit>
+            <trans-unit id="items.link.label" approved="yes">
+                <source>Link</source>
+                <target>Link</target>
+            </trans-unit>
+            <trans-unit id="items.link.description" approved="yes">
+                <source>Optional. The title becomes the link.</source>
+                <target>Optional. Der Titel wird zum Link.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

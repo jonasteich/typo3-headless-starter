@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@t3headless/nuxt-typo3'],
 
@@ -17,6 +19,15 @@ export default defineNuxtConfig({
   // Only for "ddev dev-frontend", which otherwise refuses other names than localhost.
   devServer: { allowedHosts: ['.ddev.site'] },
   compatibilityDate: '2026-12-01',
+
+  hooks: {
+    // After the module has added its page
+    'pages:resolved': (pages) => {
+      const page = pages.find(({ name }) => name === 't3page')
+      if (!page) throw new Error('The module @t3headless/nuxt-typo3 has no page "t3page" any more, see app/T3Page.vue')
+      page.file = fileURLToPath(new URL('app/T3Page.vue', import.meta.url))
+    },
+  },
 
   typo3: {
     // Browser and server rendering both use this route, only server/utils/cms.ts knows TYPO3.

@@ -1,0 +1,15 @@
+# An image for ContentImage.vue. Use it with: processingConfiguration < lib.contentImage
+lib.contentImage {
+  maxWidth = 1280
+  fileExtension = webp
+  legacyReturn = 0
+  returnFlattenObject = 1
+  properties {
+    flatten = 1
+    includeOnly = alternative, width, height
+  }
+  autogenerate.urlSmall {
+    factor = 0.5
+    fileExtension = webp
+  }
+}
