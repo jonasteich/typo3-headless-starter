@@ -15,7 +15,7 @@ export default defineComponent({
   setup(props) {
     const { id, type } = props.element
     provide(ELEMENT, props.element)
-    const name = `T3Ce${type.replace(/(?:^|[_-])(\w)/g, (_, letter: string) => letter.toUpperCase())}`
+    const name = toComponentName(type)
     const component = resolveDynamicComponent(name) as Component | string
     const failed = ref(false)
 
@@ -33,7 +33,7 @@ export default defineComponent({
 
   render(): VNode {
     if (!this.failed) return h(this.component as Component, this.element.content)
-    return import.meta.dev ? h('p', { class: 'element-error' }, `${this.element.type}: siehe Konsole`) : createCommentVNode()
+    return import.meta.dev ? h('p', { class: 'element-error' }, `${this.element.type}: see the console`) : createCommentVNode()
   },
 
   ssrRender(context: { component: Component, element: Element, failed: boolean, report: (reason: unknown) => void }, push: (item: SSRBuffer[number] | string) => void, parent: ComponentInternalInstance) {

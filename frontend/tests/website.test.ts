@@ -66,7 +66,7 @@ describe('pages', () => {
     const html = await (await website.get('/beispiele')).text()
 
     expect(html).toContain('<title>Beispiele – Headless Starter</title>')
-    expect(html).toContain('<meta name="description" content="Elemente &amp; &quot;Varianten&quot;">'.replace('&amp;', '&'))
+    expect(html).toContain('<meta name="description" content="Elemente & &quot;Varianten&quot;">')
     expect(html).toContain('<link href="https://www.example.com/beispiele" rel="canonical">')
     expect(html).toContain('hreflang="en" href="https://www.example.com/en/examples"')
   })
@@ -219,6 +219,13 @@ describe('requests to TYPO3', () => {
     for (const prefix of ['', '/api/typo3']) await website.get(prefix + path).catch(() => null)
 
     for (const { url } of website.requests) expect(url).toMatch(/^\/(en\/?)?(\?type=834)?$/)
+  })
+
+  it('answers with JSON only below its own path', async () => {
+    const response = await website.get('/api/typo3-tips')
+
+    expect(response.headers.get('content-type')).toContain('text/html')
+    expect(website.requests.map(({ url }) => url)).toContain('/api/typo3-tips')
   })
 
   it('delivers files, and does not let them run scripts', async () => {

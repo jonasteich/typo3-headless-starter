@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { toComponentName } from '../app/utils/toComponentName.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const checks = []
@@ -24,7 +25,7 @@ function add(title, type, value) {
 function addElements(file, value) {
   if (!value || typeof value !== 'object') return
   if (typeof value.type === 'string' && value.content && 'id' in value) {
-    const component = `T3Ce${value.type.replace(/(?:^|[_-])(\w)/g, (_, letter) => letter.toUpperCase())}`
+    const component = toComponentName(value.type)
     // Those of the module are not ours to change.
     if (existsSync(`${root}/app/components/typo3/${component}.vue`)) {
       add(`${file}, element ${value.id}, props of ${component}.vue`, `Props<typeof import('~/components/typo3/${component}.vue')['default']>`, value.content)

@@ -41,10 +41,9 @@ final readonly class EditorAccess
      */
     public function getPermissions(): array
     {
-        $contentTypes = [...$this->findTypes(ContentType::CONTENT_ELEMENT), ...$this->decisions['contentTypes']];
         $tables = $this->findTables();
         $permissions = [
-            'explicit_allowdeny' => array_map(static fn(string $type): string => 'tt_content:CType:' . $type, $contentTypes),
+            'explicit_allowdeny' => array_map(static fn(string $type): string => 'tt_content:CType:' . $type, $this->findContentTypes()),
             'pagetypes_select' => $this->findTypes(ContentType::PAGE_TYPE),
             'non_exclude_fields' => $this->findExcludeFields($tables),
             'tables_select' => $tables,
@@ -77,8 +76,8 @@ final readonly class EditorAccess
                 $messages[] = sprintf('Table "%s" in Configuration/Editors.yaml does not exist.', $table);
             }
         }
-        foreach ($this->findSelectableTypes() as $type) {
-            if (!in_array('tt_content:CType:' . $type, $allowedTypes, true) && !in_array($type, $this->decisions['contentTypes'], true) && !in_array($type, $this->findTypes(ContentType::CONTENT_ELEMENT), true)) {
+        foreach (array_diff($this->findSelectableTypes(), $this->findContentTypes()) as $type) {
+            if (!in_array('tt_content:CType:' . $type, $allowedTypes, true)) {
                 $messages[] = sprintf('Editors cannot use the element "%s". Add it to "contentTypes" in Configuration/Editors.yaml, or remove it for everyone in content-types.tsconfig.', $type);
             }
         }
@@ -104,6 +103,14 @@ final readonly class EditorAccess
             }
         }
         return $decisions;
+    }
+
+    /**
+     * @return list<string> elements of this project, and those of the Core it adds for editors
+     */
+    private function findContentTypes(): array
+    {
+        return [...$this->findTypes(ContentType::CONTENT_ELEMENT), ...$this->decisions['contentTypes']];
     }
 
     /**
