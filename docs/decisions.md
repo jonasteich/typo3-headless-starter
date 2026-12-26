@@ -2,6 +2,10 @@
 
 New entries at the top. Every entry says what already exists and why that is not enough.
 
+## Example content of every package
+
+Classes with the interface `ExampleContent` create it, `project:setup --example` calls them all. Otherwise the site package would have to know the packages that depend on it.
+
 ## Checks for copies, SQL as text and the clock
 
 A project built from this starter over 25 hours by Claude Code (13 packages, 13,000 lines of PHP) passed PHPStan, Rector and the coding standard, but had the same three weaknesses in every new package: code of the package before under another name, conditions such as `hidden = 0` written by hand, and the clock of PHP, for which `ContractTest` needed a new replacement in almost every feature. The existing tools do not look for that.
