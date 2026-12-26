@@ -114,6 +114,69 @@
                     },
                     "linkText": "To the homepage"
                 }
+            },
+            {
+                "id": 3,
+                "type": "starter_cards",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Cards with required fields only",
+                    "items": [
+                        {
+                            "title": "Card with a title only",
+                            "text": "",
+                            "image": null,
+                            "link": ""
+                        }
+                    ]
+                }
+            },
+            {
+                "id": 4,
+                "type": "starter_cards",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Cards with all fields",
+                    "items": [
+                        {
+                            "title": "Card with image & link",
+                            "text": "First line\nSecond line",
+                            "image": {
+                                "url": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp",
+                                "alternative": "Image of the card",
+                                "width": 1200,
+                                "height": 800,
+                                "urlSmall": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp"
+                            },
+                            "link": {
+                                "href": "/en/",
+                                "target": null,
+                                "class": null,
+                                "title": null,
+                                "linkText": "Home",
+                                "additionalAttributes": []
+                            }
+                        },
+                        {
+                            "title": "Card without image",
+                            "text": "Text only",
+                            "image": null,
+                            "link": ""
+                        }
+                    ]
+                }
             }
         ]
     },

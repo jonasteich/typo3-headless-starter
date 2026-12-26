@@ -13,16 +13,7 @@ defineProps<{
 
 <template>
   <section class="teaser" :class="{ 'teaser--image': image }">
-    <img
-      v-if="image"
-      :src="image.url"
-      :srcset="`${image.urlSmall} ${Math.round(image.width / 2)}w, ${image.url} ${image.width}w`"
-      sizes="(min-width: 48rem) 32rem, 100vw"
-      :width="image.width"
-      :height="image.height"
-      :alt="image.alternative ?? ''"
-      loading="lazy"
-    >
+    <ContentImage v-if="image" :image="image" sizes="(min-width: 48rem) 32rem, 100vw" />
     <div>
       <h2>{{ header }}</h2>
       <T3HtmlParser v-if="bodytext" :content="bodytext" />

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Starter\SitePackage\Setup;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior;
-use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * One page with every content block and one with the elements of the Core. The tests on both sides use
  * them: they show what the website has to be able to display.
  */
-final readonly class ExamplePages
+// Before the examples of other packages
+#[AsTaggedItem(priority: 10)]
+final readonly class ExamplePages implements ExampleContent
 {
     private const int ENGLISH = 1;
     private const string SLUG = '/beispiele';
@@ -23,7 +23,7 @@ final readonly class ExamplePages
         private ConnectionPool $connectionPool,
         private RecordWriter $writer,
         private SiteFinder $siteFinder,
-        private StorageRepository $storageRepository,
+        private ExampleImage $image,
     ) {}
 
     public function create(): bool
@@ -32,21 +32,14 @@ final readonly class ExamplePages
             return false;
         }
         $rootPageId = $this->siteFinder->getSiteByIdentifier('main')->getRootPageId();
-        // All or nothing: the next run would take half of the pages for all of them.
-        $this->connectionPool->getConnectionForTable('pages')->transactional(function () use ($rootPageId): void {
-            $image = $this->importImage();
-            $examples = $this->createContentBlocks($rootPageId, $image);
-            $this->createCoreElements($examples, $image);
-        });
+        $this->createCoreElements($this->createContentBlocks($rootPageId));
         return true;
     }
 
     /**
-     * Every content block with only the required and with all fields, in both languages.
-     *
-     * @return array<string, int>
+     * @return array<string, int> uids by placeholder
      */
-    private function createContentBlocks(int $rootPageId, int $image): array
+    private function createContentBlocks(int $rootPageId): array
     {
         $uids = $this->writer->write([
             'pages' => ['NEWpage' => [
@@ -73,8 +66,35 @@ final readonly class ExamplePages
                     'starter_teaser_link' => 't3://page?uid=' . $rootPageId,
                     'starter_teaser_link_text' => 'Zur Startseite',
                 ],
+                'NEWcardsMinimal' => [
+                    'pid' => '-NEWfull',
+                    'CType' => 'starter_cards',
+                    'header' => 'Karten nur mit Pflichtfeldern',
+                    'starter_cards_items' => 'NEWcardMinimal',
+                ],
+                'NEWcardsFull' => [
+                    'pid' => '-NEWcardsMinimal',
+                    'CType' => 'starter_cards',
+                    'header' => 'Karten mit allen Feldern',
+                    'starter_cards_items' => 'NEWcard,NEWcardWithoutImage',
+                ],
             ],
-            'sys_file_reference' => ['NEWimage' => $this->imageReference('NEWpage', $image)],
+            // The entries of a collection are records. The element names them by their placeholders.
+            'starter_cards_items' => [
+                'NEWcardMinimal' => ['pid' => 'NEWpage', 'title' => 'Karte nur mit Titel'],
+                'NEWcard' => [
+                    'pid' => 'NEWpage',
+                    'title' => 'Karte mit Bild & Link',
+                    'text' => "Erste Zeile\nZweite Zeile",
+                    'image' => 'NEWcardImage',
+                    'link' => 't3://page?uid=' . $rootPageId,
+                ],
+                'NEWcardWithoutImage' => ['pid' => 'NEWpage', 'title' => 'Karte ohne Bild', 'text' => 'Nur Text'],
+            ],
+            'sys_file_reference' => [
+                'NEWimage' => $this->image->createReference('NEWpage'),
+                'NEWcardImage' => $this->image->createReference('NEWpage', 'Bild der Karte'),
+            ],
         ]);
 
         // Not localized and renamed afterwards: that would leave a redirect for the first slug.
@@ -86,22 +106,30 @@ final readonly class ExamplePages
             'slug' => '/examples',
             'hidden' => 0,
         ]]]);
-        $minimal = $this->writer->localize('tt_content', $uids['NEWminimal'], self::ENGLISH);
-        $full = $this->writer->localize('tt_content', $uids['NEWfull'], self::ENGLISH);
-        $translatedImage = $this->connectionPool->getConnectionForTable('sys_file_reference')
-            ->select(['uid'], 'sys_file_reference', ['tablenames' => 'tt_content', 'uid_foreign' => $full, 'deleted' => 0])
-            ->fetchOne();
-        $this->writer->write([
-            'tt_content' => [
-                $minimal => ['header' => 'Teaser with required fields only', 'hidden' => 0],
-                $full => [
-                    'header' => 'Teaser with all fields',
-                    'bodytext' => '<p>Text with <strong>emphasis</strong>.</p>',
-                    'starter_teaser_link_text' => 'To the homepage',
-                    'hidden' => 0,
-                ],
+        $translate = fn(string $id): int => $this->writer->localize('tt_content', $uids[$id], self::ENGLISH);
+        $this->writer->write(['tt_content' => [
+            $translate('NEWminimal') => ['header' => 'Teaser with required fields only', 'hidden' => 0],
+            $translate('NEWfull') => [
+                'header' => 'Teaser with all fields',
+                'bodytext' => '<p>Text with <strong>emphasis</strong>.</p>',
+                'starter_teaser_link_text' => 'To the homepage',
+                'hidden' => 0,
             ],
-            'sys_file_reference' => [(int)$translatedImage => ['alternative' => 'Coloured areas as a placeholder']],
+            $translate('NEWcardsMinimal') => ['header' => 'Cards with required fields only', 'hidden' => 0],
+            $translate('NEWcardsFull') => ['header' => 'Cards with all fields', 'hidden' => 0],
+        ]]);
+        // Images and cards were translated together with their element.
+        $find = fn(string $table, string $id): int => $this->writer->findTranslation($table, $uids[$id], self::ENGLISH);
+        $this->writer->write([
+            'starter_cards_items' => [
+                $find('starter_cards_items', 'NEWcardMinimal') => ['title' => 'Card with a title only'],
+                $find('starter_cards_items', 'NEWcard') => ['title' => 'Card with image & link', 'text' => "First line\nSecond line"],
+                $find('starter_cards_items', 'NEWcardWithoutImage') => ['title' => 'Card without image', 'text' => 'Text only'],
+            ],
+            'sys_file_reference' => [
+                $find('sys_file_reference', 'NEWimage') => ['alternative' => 'Coloured areas as a placeholder'],
+                $find('sys_file_reference', 'NEWcardImage') => ['alternative' => 'Image of the card'],
+            ],
         ]);
         return $uids;
     }
@@ -111,7 +139,7 @@ final readonly class ExamplePages
      *
      * @param array<string, int> $examples
      */
-    private function createCoreElements(array $examples, int $image): void
+    private function createCoreElements(array $examples): void
     {
         $elements = [
             ['CType' => 'header', 'header' => 'Überschrift', 'subheader' => 'Unterzeile'],
@@ -121,7 +149,7 @@ final readonly class ExamplePages
                 'bodytext' => sprintf(
                     '<p><a href="t3://page?uid=%d">Seite „Beispiele“</a>, <a href="t3://file?uid=%d">Datei</a>, <a href="https://typo3.org">TYPO3</a></p>',
                     $examples['NEWpage'],
-                    $image,
+                    $this->image->import(),
                 ),
             ],
             ['CType' => 'textmedia', 'header' => 'Text und Medien', 'bodytext' => '<p>Neben einem Bild.</p>', 'assets' => 'NEWassets'],
@@ -141,31 +169,9 @@ final readonly class ExamplePages
             'pages' => ['NEWcore' => ['pid' => -$examples['NEWpage'], 'title' => 'Text & Medien', 'slug' => '/text-und-medien', 'hidden' => 0]],
             'tt_content' => $content,
             'sys_file_reference' => [
-                'NEWassets' => $this->imageReference('NEWcore', $image),
-                'NEWmedia' => ['pid' => 'NEWcore', 'uid_local' => 'sys_file_' . $image, 'title' => 'Beispieldatei'],
+                'NEWassets' => $this->image->createReference('NEWcore'),
+                'NEWmedia' => ['pid' => 'NEWcore', 'uid_local' => 'sys_file_' . $this->image->import(), 'title' => 'Beispieldatei'],
             ],
         ]);
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function imageReference(string $page, int $image): array
-    {
-        return ['pid' => $page, 'uid_local' => 'sys_file_' . $image, 'alternative' => 'Farbige Flächen als Platzhalter'];
-    }
-
-    private function importImage(): int
-    {
-        $storage = $this->storageRepository->getDefaultStorage() ?? throw new \RuntimeException('No default file storage', 1798000005);
-        $folder = $storage->hasFolder('user_upload') ? $storage->getFolder('user_upload') : $storage->createFolder('user_upload');
-        $file = $storage->addFile(
-            GeneralUtility::getFileAbsFileName('EXT:site_package/Resources/Private/Example/example.png'),
-            $folder,
-            'example.png',
-            DuplicationBehavior::REPLACE,
-            false,
-        );
-        return $file->getUid();
     }
 }

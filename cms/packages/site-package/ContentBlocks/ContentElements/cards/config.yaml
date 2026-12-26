@@ -1,0 +1,42 @@
+name: starter/cards
+group: default
+fields:
+  - identifier: header
+    useExistingField: true
+    required: true
+  # Records of their own inside the element. The table starter_cards_items is created automatically.
+  - identifier: items
+    type: Collection
+    labelField: title
+    minitems: 1
+    # Hiding is enough here. With dates, test that the page changes on time without a cache flush.
+    restriction:
+      disabled: true
+      startTime: false
+      endTime: false
+      userGroup: false
+    appearance:
+      collapseAll: true
+      expandSingle: true
+      levelLinksPosition: bottom
+      showPossibleLocalizationRecords: true
+      showAllLocalizationLink: true
+      showSynchronizationLink: true
+    fields:
+      - identifier: title
+        type: Text
+        required: true
+        max: 120
+      - identifier: text
+        type: Textarea
+      - identifier: image
+        type: File
+        allowed: common-image-types
+        relationship: oneToOne
+        behaviour:
+          allowLanguageSynchronization: true
+      # The same in every language, so translations follow the original.
+      - identifier: link
+        type: Link
+        allowedTypes: [page, url, file, email]
+        l10n_mode: exclude
