@@ -3,6 +3,7 @@
 # the stop hook of Claude Code. Has to work with bash 3.2 and the tools of macOS.
 #
 #   .githooks/checks.sh [--quick] [cms] [frontend] [e2e]
+#   .githooks/checks.sh --state     only prints what identifies the current state of all files
 #
 # Exit codes: 0 passed, 1 failed, 3 DDEV is not running
 set -uo pipefail
@@ -10,26 +11,12 @@ cd "$(dirname "$0")/.."
 # Git clients with a window do not know the PATH of the shell.
 PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 
-quick=''
-[ "${1:-}" = --quick ] && { quick=--quick; shift; }
-
-if [ "${IS_DDEV_PROJECT:-}" = true ]; then
-    check() { bash .ddev/commands/web/check $quick "$1"; }
-    browser() { echo 'The browser tests cannot run inside the container. Run "ddev e2e" on the computer.'; return 1; }
-elif [ "$(ddev exec echo running 2>/dev/null </dev/null)" = running ]; then
-    check() { ddev check $quick "$1"; }
-    browser() { ddev e2e; }
-else
-    echo 'DDEV is not running, nothing was checked. Run "ddev start", or "ddev setup" in a new clone.' >&2
-    exit 3
-fi
-
 # The fixtures belong to both sides, and the browser tests depend on everything.
 paths() {
     case $1 in
         cms) echo cms frontend/tests/fixtures ;;
         frontend) echo frontend ;;
-        e2e) echo cms frontend e2e ;;
+        e2e) echo .ddev cms frontend e2e ;;
     esac
 }
 
@@ -44,6 +31,41 @@ state() {
     echo "$hash"
 }
 
+[ "${1:-}" != --state ] || { state e2e; exit; }
+
+quick=''
+[ "${1:-}" = --quick ] && { quick=--quick; shift; }
+
+if [ "${IS_DDEV_PROJECT:-}" = true ]; then
+    check() { bash .ddev/commands/web/check $quick "$1"; }
+    browser() { echo 'The browser tests cannot run inside the container. Run "ddev e2e" on the computer.'; return 1; }
+elif [ "$(ddev exec echo running 2>/dev/null </dev/null)" = running ]; then
+    check() { ddev check $quick "$1"; }
+    # Otherwise the browser tests may see an old cache or schema and pass without the change.
+    browser() { ddev exec build/deploy.sh && ddev e2e; }
+else
+    echo 'DDEV is not running, nothing was checked. Run "ddev start", or "ddev setup" in a new clone.' >&2
+    exit 3
+fi
+
+# One run at a time: they share test databases, build folder and the session of the editor. Whoever waits finds what
+# the other run has passed. "mkdir" either creates the folder or fails, macOS has no "flock".
+lock=$(git rev-parse --git-path checks.lock)
+until mkdir "$lock" 2>/dev/null; do
+    owner=$(cat "$lock/pid" 2>/dev/null)
+    # Left behind by a run that was killed
+    if [ -n "$owner" ]; then
+        kill -0 "$owner" 2>/dev/null || { rm -rf "$lock"; continue; }
+    elif [ -n "$(find "$lock" -mmin +1 2>/dev/null)" ]; then
+        rm -rf "$lock"
+        continue
+    fi
+    sleep 2
+done
+echo $$ > "$lock/pid"
+trap 'rm -rf "$lock"' EXIT
+trap 'exit 130' INT TERM
+
 result=0
 for part in "$@"; do
     if [ "$part" = e2e ] && [ $result != 0 ]; then
@@ -53,6 +75,7 @@ for part in "$@"; do
     current=$(state "$part")
     passed=$(git rev-parse --git-path "passed-$part")
     if [ -n "$current" ] && { [ "$(cat "$passed" 2>/dev/null)" = "$current" ] || { [ -n "$quick" ] && [ "$(cat "$passed-quick" 2>/dev/null)" = "$current" ]; }; }; then
+        echo "$part: passed before, nothing changed since"
         continue
     fi
     if [ "$part" = e2e ]; then
@@ -65,13 +88,14 @@ for part in "$@"; do
     # shellcheck disable=SC2181
     if [ $? = 0 ]; then
         echo "$current" > "$passed${quick:+-quick}"
+        echo "$part: passed"
         continue
     fi
     result=1
     {
         echo "\"$command\" fails. Fix the cause, do not weaken a check or test:"
         tail -n 80 <<< "$output"
-        [ "$part" != e2e ] || echo 'After changes to content blocks, TypoScript or permissions run "ddev exec build/deploy.sh" first.'
+        [ "$part" != e2e ] || echo 'New examples from ExamplePages.php only reach this installation with "ddev exec build/deploy.sh --renew-example".'
     } >&2
 done
 exit $result
