@@ -8,7 +8,7 @@ indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[*.{yaml,yml,json,ts,js}]
+[*.{yaml,yml,json,ts,js,mjs,vue}]
 indent_size = 2
 
 [*.{typoscript,tsconfig}]

@@ -52,6 +52,15 @@ Justify levels 3 and 4 with two sentences in `docs/decisions.md`: what already e
 - Make every new test fail on purpose once, otherwise it proves nothing.
 - Do not remove or loosen an assertion without knowing the cause and providing a replacement. Both go into the commit.
 
+## A new package
+
+`cms/packages/site-package` is the model. If one of these is missing, that part does nothing, usually without an error. `ConfigurationTest` finds a missing `Services.yaml` and what is missing in `cms/composer.json`.
+
+1. `composer.json` with `type`, `autoload` and `extension-key`, and `Configuration/Services.yaml` with the namespace of the package
+2. `cms/composer.json`: its `Tests/` under `autoload-dev`
+3. `ddev exec composer require starter/<name>:@dev`
+4. Site set in `Configuration/Sets/<Name>`, its name under `dependencies` in `cms/config/sites/main/config.yaml`
+
 ## A new content element
 
 `starter/teaser` is the model, `starter/cards` the one for a list of entries (Collection). In this order:

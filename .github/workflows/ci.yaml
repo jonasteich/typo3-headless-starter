@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -50,12 +50,12 @@ jobs:
       typo3DatabasePassword: root
       typo3DatabaseName: functional
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: intl, gd, mysqli, pdo_mysql, zip
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -102,7 +102,7 @@ jobs:
           node frontend/.output/server/index.mjs > cms/var/log/website.log 2>&1 &
           timeout 30 bash -c 'until curl -sf -o /dev/null http://localhost:3000/; do sleep 1; done'
           cd e2e && npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: logs
