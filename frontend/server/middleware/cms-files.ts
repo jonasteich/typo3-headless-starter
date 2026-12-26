@@ -1,3 +1,6 @@
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+
 /** Files and sitemaps of TYPO3, below the address of the website. A web server in front may do this instead. */
 const FILES = /^\/(fileadmin|_assets|typo3temp\/assets)\//
 const SITEMAP = /^\/([\w-]+\/)*sitemap\.xml$/
@@ -21,17 +24,22 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, 'cache-control', getCacheControl(event))
     return sendRedirect(event, path, redirect.status)
   }
-  const headers = new Headers({ 'x-content-type-options': 'nosniff' })
+  setResponseStatus(event, response.status)
+  setResponseHeader(event, 'x-content-type-options', 'nosniff')
   for (const name of RETURNED) {
     const value = response.headers.get(name)
-    if (value) headers.set(name, value)
+    if (value) setResponseHeader(event, name, value)
   }
-  if (getCacheControl(event).includes('no-store')) headers.set('cache-control', getCacheControl(event))
+  if (getCacheControl(event).includes('no-store')) setResponseHeader(event, 'cache-control', getCacheControl(event))
   // Uploaded files that could run scripts must not do so with the rights of the website.
-  if (/svg|html|xml/.test(headers.get('content-type') ?? '') && FILES.test(pathname)) {
-    headers.set('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+  if (/svg|html|xml/.test(response.headers.get('content-type') ?? '') && FILES.test(pathname)) {
+    setResponseHeader(event, 'content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
   }
-  return new Response(response.body, { status: response.status, headers })
+  if (!response.body) return event.node.res.end()
+  // Reads from TYPO3 only as fast as the visitor does. A Response as return value would collect the file in memory.
+  await pipeline(Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0]), event.node.res).catch((error) => {
+    if (error.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.error('[cms] file is not complete', pathname, error)
+  })
 })
 
 /** For example from a protected file to the login. EXT:headless writes the redirect into JSON, with status 200. */
