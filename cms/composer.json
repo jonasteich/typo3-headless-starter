@@ -62,6 +62,7 @@
     "platform": {
       "php": "8.4.1"
     },
+    "process-timeout": 1200,
     "sort-packages": true
   },
   "extra": {

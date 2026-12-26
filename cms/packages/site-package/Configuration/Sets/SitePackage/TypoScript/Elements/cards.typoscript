@@ -1,0 +1,44 @@
+# Template for a content block with a collection. The keys become the props of T3CeStarterCards.vue.
+tt_content.starter_cards =< lib.contentElement
+tt_content.starter_cards {
+  fields.content.fields {
+    header = TEXT
+    header.field = header
+
+    items = TEXT
+    items.dataProcessing.10 = headless-database-query
+    items.dataProcessing.10 {
+      table = starter_cards_items
+      as = items
+      pidInList.field = pid
+      # In a translation, "uid" is still that of the original. Its cards belong to the translated element.
+      where.field = _LOCALIZED_UID // uid
+      where.intval = 1
+      where.wrap = {#foreign_table_parent_uid} = |
+      languageField = 0
+      orderBy = sorting
+
+      fields {
+        title = TEXT
+        title.field = title
+
+        text = TEXT
+        text.field = text
+
+        image = TEXT
+        image.dataProcessing.10 = headless-files
+        image.dataProcessing.10 {
+          references.fieldName = image
+          as = image
+          processingConfiguration < lib.contentImage
+        }
+
+        link = TEXT
+        link.typolink {
+          parameter.field = link
+          returnLast = result
+        }
+      }
+    }
+  }
+}

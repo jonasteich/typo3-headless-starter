@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+## Description: Pictures of a page of the website on desktop and phone, in e2e/results/screenshots
+## Usage: screenshot <path> [CSS selector of a part of the page]
+## Example: "ddev screenshot /beispiele" or "ddev screenshot /beispiele .cards"
+set -euo pipefail
+cd "${DDEV_APPROOT}/e2e"
+[ -f node_modules/.installed ] || { echo 'Run "ddev e2e" once first, it installs the browser.' >&2; exit 1; }
+
+BASE_URL=$(ddev exec printenv TYPO3_FRONTEND_URL)
+export BASE_URL
+node screenshot.mjs "$@"

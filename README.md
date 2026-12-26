@@ -80,7 +80,7 @@ If something is missing, end the session and start again here. The Git hooks wor
 | Skill `pitfalls` | Bugs that slipped through in real projects |
 | Skill `forms` | Recipe for forms, login and protected files |
 | Skill `acceptance` | States that are checked and evidenced before “done” |
-| `.claude/hooks/` | Stop hook: Claude only finishes when checks and browser tests are green. Unchanged states are skipped. |
+| `.claude/hooks/` | Stop hook: Claude only finishes when checks and browser tests are green. Unchanged states are skipped, so a question alone starts nothing. |
 | `.githooks/` | quick checks of the changed side before a commit, everything including browser tests before a push |
 | `ddev companion` | asks the Dev Companion without MCP: `echo '{"query":"SiteFinder"}' \| ddev companion typo3_changelog_lookup` |
 
@@ -105,4 +105,4 @@ This is how a feature goes best:
 
 ## Updating
 
-`ddev composer update` and for `frontend/` `ddev exec 'cd ../frontend && npm update'`, then `ddev check && ddev e2e`. Update EXT:headless and `@t3headless/nuxt-typo3` together. The Dev Companion has no versions yet and is pinned to a commit in `cms/composer.json`. After changing the commit, run the Dev Companion steps from `.ddev/commands/host/setup`.
+`ddev exec composer update` and for `frontend/` `ddev exec 'cd ../frontend && npm update'`, then `ddev check && ddev e2e`. Update EXT:headless and `@t3headless/nuxt-typo3` together. The Dev Companion has no versions yet and is pinned to a commit in `cms/composer.json`. After changing the commit, run the Dev Companion steps from `.ddev/commands/host/setup`.

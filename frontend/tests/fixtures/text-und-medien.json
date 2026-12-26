@@ -139,7 +139,7 @@
                                             "filename": "csm_example_hash.png",
                                             "originalUrl": "https://www.example.com/fileadmin/user_upload/example.png",
                                             "uidLocal": 1,
-                                            "fileReferenceUid": 3,
+                                            "fileReferenceUid": 1,
                                             "size": "4 KB",
                                             "dimensions": {
                                                 "width": 600,
@@ -247,7 +247,7 @@
                                 "filename": "example.png",
                                 "originalUrl": "https://www.example.com/fileadmin/user_upload/example.png",
                                 "uidLocal": 1,
-                                "fileReferenceUid": 4,
+                                "fileReferenceUid": 2,
                                 "size": "144 KB",
                                 "dimensions": {
                                     "width": 1200,

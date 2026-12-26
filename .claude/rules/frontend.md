@@ -10,6 +10,9 @@
 - Anything that depends on the current time or the time zone is only rendered after `onMounted`, or both sides use the same fixed value.
 - Empty fields arrive as `""` or `null` and produce no markup.
 - Always use `T3Link` for links and `T3HtmlParser` for rich text. Both tell pages and files apart.
+- Images from `lib.contentImage` are shown by `ContentImage`, with the width in `sizes`.
+- Styles are in `app/assets/main.css`: classes named after the component (`.cards`, `.cards__item`), colours only from the variables in `:root`, wider screens with `@media (min-width: 48rem)`.
+- Parameters of the website, such as a filter, stay in the address (`useRoute().query`, links with `NuxtLink`) and never reach TYPO3. Then they work without JavaScript and can be shared.
 - Interface texts are in `app/composables/useLabels.ts`, in every language, including `aria-label`.
 - Never change `tests/fixtures` by hand. The PHP test writes the files: `ddev exec 'UPDATE_FIXTURES=1 composer test'`.
 - In DDEV the website runs as a build. After a change run `ddev build-frontend`, only then check in the browser.

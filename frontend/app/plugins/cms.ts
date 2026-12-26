@@ -19,6 +19,16 @@ export default defineNuxtPlugin({
       passCookiesOn(api)
       loadInParallel(api)
     }
+    else {
+      // Without the navigation in the new language nothing would happen. The server answers with the page or its error.
+      useRouter().onError((_, to) => location.assign(to.fullPath))
+      // The router cannot open files. It never gets an answer, because the browser leaves the page.
+      nuxtApp.hook('t3:redirect', ({ redirectUrl }) => {
+        if (!redirectUrl.startsWith('/') || isPagePath(redirectUrl)) return
+        location.replace(redirectUrl)
+        return new Promise<void>(() => {})
+      })
+    }
 
     nuxtApp.hook('t3:page', (page) => {
       if (page.seo) page.seo = decodeSeo(page.seo)

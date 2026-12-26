@@ -118,6 +118,69 @@
                     },
                     "linkText": "Zur Startseite"
                 }
+            },
+            {
+                "id": 3,
+                "type": "starter_cards",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Karten nur mit Pflichtfeldern",
+                    "items": [
+                        {
+                            "title": "Karte nur mit Titel",
+                            "text": "",
+                            "image": null,
+                            "link": ""
+                        }
+                    ]
+                }
+            },
+            {
+                "id": 4,
+                "type": "starter_cards",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "header": "Karten mit allen Feldern",
+                    "items": [
+                        {
+                            "title": "Karte mit Bild & Link",
+                            "text": "Erste Zeile\nZweite Zeile",
+                            "image": {
+                                "url": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp",
+                                "alternative": "Bild der Karte",
+                                "width": 1200,
+                                "height": 800,
+                                "urlSmall": "https://www.example.com/fileadmin/_processed_/9/e/csm_example_hash.webp"
+                            },
+                            "link": {
+                                "href": "/",
+                                "target": null,
+                                "class": null,
+                                "title": null,
+                                "linkText": "Startseite",
+                                "additionalAttributes": []
+                            }
+                        },
+                        {
+                            "title": "Karte ohne Bild",
+                            "text": "Nur Text",
+                            "image": null,
+                            "link": ""
+                        }
+                    ]
+                }
             }
         ]
     },

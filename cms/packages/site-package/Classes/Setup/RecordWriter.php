@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Starter\SitePackage\Setup;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Schema\Capability\TcaSchemaCapability;
 use TYPO3\CMS\Core\Schema\TcaSchema;
@@ -41,6 +42,29 @@ final readonly class RecordWriter
     {
         $dataHandler = $this->process([], [$table => [$uid => ['localize' => $languageId]]]);
         return (int)$dataHandler->copyMappingArray_merged[$table][$uid];
+    }
+
+    /**
+     * localize() also translates the records inside of an element, such as images and the entries of a collection.
+     *
+     * @return int uid of the translation of one of them
+     */
+    public function findTranslation(string $table, int $uid, int $languageId): int
+    {
+        $language = $this->schemaFactory->get($table)->getCapability(TcaSchemaCapability::Language);
+        $query = $this->connectionPool->getQueryBuilderForTable($table);
+        // Translations start hidden.
+        $query->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $translation = $query->select('uid')->from($table)->where(
+            $query->expr()->eq($language->getTranslationOriginPointerField()->getName(), $uid),
+            $query->expr()->eq($language->getLanguageField()->getName(), $languageId),
+        )->executeQuery()->fetchOne();
+        return is_numeric($translation) ? (int)$translation : throw new \RuntimeException(sprintf('Record %d of "%s" has no translation', $uid, $table), 1798000009);
+    }
+
+    public function delete(string $table, int $uid): void
+    {
+        $this->process([], [$table => [$uid => ['delete' => 1]]]);
     }
 
     /**

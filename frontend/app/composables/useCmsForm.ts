@@ -20,7 +20,13 @@ export function useCmsForm<T extends object>(props: T) {
   const failure = ref('')
   /** Until then nothing handles the form, and Vue would overwrite what somebody has typed. */
   const ready = ref(false)
-  onMounted(() => ready.value = true)
+  // With the back button, the browser may show the page as it was left: while sending.
+  const unlock = ({ persisted }: PageTransitionEvent) => { if (persisted) sending.value = false }
+  onMounted(() => {
+    ready.value = true
+    window.addEventListener('pageshow', unlock)
+  })
+  onBeforeUnmount(() => window.removeEventListener('pageshow', unlock))
 
   async function send(action: string, event: Event): Promise<void> {
     if (sending.value) return
@@ -35,6 +41,9 @@ export function useCmsForm<T extends object>(props: T) {
       const redirect = [answer, ...Object.values(element?.content ?? {})].find(isRedirect)
       if (redirect) {
         // Not with the router: after a login or logout the navigation is a different one as well.
+        // An anchor on this page does not load anything, so nothing else would unlock the form.
+        const { pathname, search, hash } = new URL(redirect.redirectUrl, location.href)
+        if (hash && pathname + search === location.pathname + location.search) sending.value = false
         location.assign(redirect.redirectUrl)
         return
       }

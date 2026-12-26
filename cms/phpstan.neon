@@ -13,19 +13,64 @@ parameters:
             method:
                 - 'Doctrine\DBAL\Connection::executeQuery()'
                 - 'Doctrine\DBAL\Connection::executeStatement()'
+                - 'Doctrine\DBAL\Connection::fetch*()'
+                - 'Doctrine\DBAL\Connection::iterate*()'
+                - 'Doctrine\DBAL\Connection::prepare()'
             message: 'SQL as text knows nothing about hidden, starttime, endtime, groups and workspaces.'
             errorTip: 'Use the QueryBuilder, for visitors with the FrontendRestrictionContainer'
             allowIn:
                 - packages/*/Tests/*
+        -
+            method:
+                - 'DateTime::__construct()'
+                - 'DateTimeImmutable::__construct()'
+            message: 'without a time it uses the clock of PHP, which tests cannot change.'
+            errorTip: "Use the Context: getPropertyFromAspect('date', 'full')"
+            allowParamsAnywhereAnyValue:
+                -
+                    position: 1
+                    name: 'datetime'
+            allowIn:
+                - packages/*/Tests/*
+        -
+            method:
+                - 'DateTime::__construct()'
+                - 'DateTimeImmutable::__construct()'
+            message: 'this is the clock of PHP, which tests cannot change.'
+            errorTip: "Use the Context: getPropertyFromAspect('date', 'full')"
+            disallowParamsAnywhere:
+                -
+                    position: 1
+                    name: 'datetime'
+                    value: 'now'
+            allowIn:
+                - packages/*/Tests/*
     disallowedFunctionCalls:
         -
-            function: 'time()'
+            function:
+                - 'time()'
+                - 'microtime()'
+                - 'date_create()'
+                - 'date_create_immutable()'
             message: 'tests cannot change the clock of PHP.'
             errorTip: "Use the Context: getPropertyFromAspect('date', 'timestamp')"
             allowIn:
                 - packages/*/Tests/*
         -
-            function: 'date()'
+            function: 'strtotime()'
+            message: '"tomorrow" is relative to the clock of PHP, which tests cannot change.'
+            errorTip: "Pass the time of the Context as second parameter: getPropertyFromAspect('date', 'timestamp')"
+            allowParamsAnywhereAnyValue:
+                -
+                    position: 2
+                    name: 'baseTimestamp'
+            allowIn:
+                - packages/*/Tests/*
+        -
+            function:
+                - 'date()'
+                - 'gmdate()'
+                - 'idate()'
             message: 'without a timestamp it uses the clock of PHP, which tests cannot change.'
             errorTip: "Pass the time of the Context: getPropertyFromAspect('date', 'timestamp')"
             allowParamsAnywhereAnyValue:

@@ -6,9 +6,11 @@ namespace Starter\SitePackage\Tests\Functional;
 
 use Composer\InstalledVersions;
 use Psr\Http\Message\ResponseInterface;
+use Starter\SitePackage\Setup\RecordWriter;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Authentication\CommandLineUserAuthentication;
+use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Configuration\ConfigurationManager;
 use TYPO3\CMS\Core\Configuration\Loader\YamlFileLoader;
 use TYPO3\CMS\Core\Configuration\SiteWriter;
@@ -27,6 +29,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  */
 abstract class SiteTestCase extends FunctionalTestCase
 {
+    private const string FIXTURES = __DIR__ . '/../../../../../frontend/tests/fixtures/';
     protected const string CMS = 'https://cms.example.com';
     protected const string WEBSITE = 'https://www.example.com';
     /** A Wednesday. Always the same, so a date in a fixture does not make the tests fail tomorrow. */
@@ -37,7 +40,11 @@ abstract class SiteTestCase extends FunctionalTestCase
         'GFX' => ['processor_enabled' => true, 'processor' => 'ImageMagick', 'processor_path' => '/usr/bin/'],
         // Otherwise a test would start the mail program of the computer.
         'MAIL' => ['transport' => 'null'],
-        'SYS' => ['features' => ['headless.storageProxy' => true]],
+        'SYS' => [
+            // The testing framework switches it off. Tests about lifetime and flushing would pass without proving anything.
+            'caching' => ['cacheConfigurations' => ['pages' => ['backend' => Typo3DatabaseBackend::class]]],
+            'features' => ['headless.storageProxy' => true],
+        ],
     ];
 
     private static bool $isPrepared = false;
@@ -124,6 +131,30 @@ abstract class SiteTestCase extends FunctionalTestCase
         return $tester->getDisplay();
     }
 
+    /**
+     * As an editor saves it, so it flushes the cache as well. Changes made directly in the database do not.
+     *
+     * @param array<string, array<int|string, array<string, mixed>>> $data
+     * @return array<string, int> uids by placeholder
+     */
+    protected function write(array $data): array
+    {
+        // A request to the website ends the login.
+        Bootstrap::initializeBackendUser(CommandLineUserAuthentication::class);
+        Bootstrap::initializeBackendAuthentication();
+        return $this->get(RecordWriter::class)->write($data);
+    }
+
+    /**
+     * @param array<string, int|string> $conditions
+     */
+    protected function findUid(string $table, array $conditions): int
+    {
+        $uid = $this->getConnectionPool()->getConnectionForTable($table)->select(['uid'], $table, $conditions)->fetchOne();
+        self::assertNotFalse($uid, sprintf('No record in "%s" with %s', $table, json_encode($conditions, JSON_THROW_ON_ERROR)));
+        return (int)$uid;
+    }
+
     protected function request(string $path): ResponseInterface
     {
         return $this->executeFrontendSubRequest((new InternalRequest(self::CMS . $path))->withHeader('Accept', 'application/json'));
@@ -140,5 +171,44 @@ abstract class SiteTestCase extends FunctionalTestCase
         $json = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($json);
         return $json;
+    }
+
+    /**
+     * Compares with the file the tests of the website render, or writes it with UPDATE_FIXTURES=1.
+     */
+    protected function assertMatchesFixture(string $name, mixed $value): void
+    {
+        $uids = [];
+        $this->renumber($value, $uids);
+        $json = json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
+        // The names of processed files depend on the installation.
+        $json = (string)preg_replace('/(csm_[\w-]+?)_[0-9a-f]{10}\./', '$1_hash.', $json);
+        self::assertStringNotContainsString('Oops, an error occurred', $json, 'An element failed, and the rest of the page hides it');
+        self::assertStringNotContainsString('[Translate to', $json, 'The Core added this to a text nobody has translated. Set the text of the example after localize()');
+        $file = self::FIXTURES . $name . '.json';
+        if (getenv('UPDATE_FIXTURES')) {
+            file_put_contents($file, $json);
+        }
+        self::assertStringEqualsFile($file, $json, 'If intended: UPDATE_FIXTURES=1 composer test:functional, then adapt the website');
+    }
+
+    /**
+     * Counts the uids of each file from 1. Otherwise one new example changes the uids in every fixture, and
+     * nobody finds the real changes in the diff.
+     *
+     * @param array<string, array<int, int>> $uids
+     */
+    private function renumber(mixed $value, array &$uids): void
+    {
+        if (!is_iterable($value) && !$value instanceof \stdClass) {
+            return;
+        }
+        foreach (is_iterable($value) ? $value : get_object_vars($value) as $key => $child) {
+            if ($value instanceof \stdClass && is_int($child) && in_array($key, ['id', 'uid', 'uidLocal', 'fileReferenceUid'], true)) {
+                $kind = isset($value->content) && isset($value->colPos) ? 'element' : $key;
+                $value->{$key} = $uids[$kind][$child] ??= count($uids[$kind] ?? []) + 1;
+            }
+            $this->renumber($child, $uids);
+        }
     }
 }

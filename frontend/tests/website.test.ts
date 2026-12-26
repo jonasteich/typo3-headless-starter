@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs'
+import { setTimeout } from 'node:timers/promises'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { collectTexts, fixture, startWebsite, toText } from './website'
 
@@ -38,6 +39,19 @@ describe('pages', () => {
     expect(minimal).not.toMatch(/<(img|p|a)\b/)
   })
 
+  // The fixture lists the languages of TYPO3. A language nobody added here would show German texts without an error.
+  it('knows every language of TYPO3', async () => {
+    const languages = fixture('initial-data').i18n as { link: string, twoLetterIsoCode: string }[]
+    const robots = await (await website.get('/robots.txt')).text()
+    const texts = await Promise.all(languages.map(async ({ link, twoLetterIsoCode }) => {
+      const html = await (await website.get(`${link}does-not-exist`)).text()
+      expect(/<html[^>]* lang="(\w+)/.exec(html)?.[1], 'nuxt.config.ts').toBe(twoLetterIsoCode)
+      expect(robots, 'robots.txt.get.ts').toContain(`${link}sitemap.xml\n`)
+      return /<h1[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]
+    }))
+    expect(new Set(texts).size, 'different texts in useLabels.ts').toBe(languages.length)
+  })
+
   it('has a component for every element editors can choose', async () => {
     const page = fixture('beispiele')
     page.content.colPos0 = (fixture('content-types') as string[]).map((type, index) => ({ id: index + 1, type, content: {} }))
@@ -55,6 +69,20 @@ describe('pages', () => {
     expect(html).toContain('<meta name="description" content="Elemente &amp; &quot;Varianten&quot;">'.replace('&amp;', '&'))
     expect(html).toContain('<link href="https://www.example.com/beispiele" rel="canonical">')
     expect(html).toContain('hreflang="en" href="https://www.example.com/en/examples"')
+  })
+
+  // The policy must not allow a script just because its text is in a description.
+  it('allows no scripts from texts of editors', async () => {
+    const page = fixture('beispiele')
+    const text = '&lt;script &gt;&lt;script src=/fileadmin/evil.js&gt;&lt;/script&gt;'
+    page.seo.meta = page.seo.meta.map((meta: { name?: string }) => meta.name === 'description' ? { ...meta, content: text } : meta)
+    website.answer('/beispiele', { body: page })
+    const html = await (await website.get('/beispiele')).text()
+
+    expect(html).toContain('content="<script ><script src=/fileadmin/evil.js></script>"')
+    const scripts = html.replace(/<meta (?:"[^"]*"|[^">])*>/g, '').match(/<script\b[^>]*>/g)!
+    expect(scripts.length).toBeGreaterThan(1)
+    expect(scripts.filter(tag => !tag.includes(' nonce="'))).toEqual([])
   })
 
   it('uses the language of the page', async () => {
@@ -136,6 +164,7 @@ describe('requests to TYPO3', () => {
 
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('/beispiele')
+    expect(response.headers.get('cache-control')).toBe('private, no-cache')
   })
 
   it('loads page and navigation once', async () => {
@@ -199,6 +228,34 @@ describe('requests to TYPO3', () => {
     expect(await response.text()).toBe('<svg/>')
     expect(response.headers.get('etag')).toBe('"1"')
     expect(response.headers.get('content-security-policy')).toContain('sandbox')
+  })
+
+  it('sends a file only as fast as the visitor reads it', async () => {
+    website.answer('/fileadmin/film.mp4', { type: 'video/mp4', stream: 256 })
+    const response = await website.get('/fileadmin/film.mp4')
+    const reader = response.body!.getReader()
+    await reader.read()
+    await setTimeout(1500)
+
+    // The rest waits in TYPO3 and not in the memory of the website, which a few slow visitors would fill.
+    expect(website.streamed(), 'megabytes TYPO3 has sent').toBeLessThan(64)
+    await reader.cancel()
+    await expect.poll(() => website.aborted(), 'TYPO3 stops when the visitor leaves').toBe(true)
+  })
+
+  it('continues a download only if the file is still the same', async () => {
+    website.answer('/fileadmin/plan.pdf', { type: 'application/pdf', body: 'plan' })
+    await (await website.get('/fileadmin/plan.pdf', { 'range': 'bytes=2-', 'if-range': '"1"' })).text()
+
+    expect(website.requests[0]!.headers).toMatchObject({ 'range': 'bytes=2-', 'if-range': '"1"' })
+  })
+
+  // The web server of TYPO3 closes idle connections whenever it likes. A request at that moment would end as 503.
+  it('does not reuse a connection to TYPO3', async () => {
+    website.answer('/beispiele', { body: fixture('beispiele') })
+    await (await website.get('/beispiele')).text()
+
+    expect(website.requests.map(({ headers }) => headers.connection)).toEqual(['close', 'close'])
   })
 
   const toLogin = { redirectUrl: '/anmelden', statusCode: 303 }
