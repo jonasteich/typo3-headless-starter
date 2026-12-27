@@ -298,7 +298,12 @@
                                         "description": "",
                                         "required": true,
                                         "value": [],
-                                        "options": [],
+                                        "options": [
+                                            {
+                                                "value": "1",
+                                                "label": ""
+                                            }
+                                        ],
                                         "attributes": null,
                                         "fields": []
                                     }
@@ -326,7 +331,8 @@
                         "honeypot": "tx_form_formframework[all-fields-1][honeypot]",
                         "errors": [],
                         "failure": "",
-                        "message": ""
+                        "message": "",
+                        "element": null
                     }
                 }
             }

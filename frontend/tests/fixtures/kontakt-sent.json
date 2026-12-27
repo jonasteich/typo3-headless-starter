@@ -98,7 +98,8 @@
                         "honeypot": "",
                         "errors": [],
                         "failure": "",
-                        "message": "Vielen Dank für Ihre Nachricht. Wir melden uns so bald wie möglich."
+                        "message": "Vielen Dank für Ihre Nachricht. Wir melden uns so bald wie möglich.",
+                        "element": null
                     }
                 }
             }

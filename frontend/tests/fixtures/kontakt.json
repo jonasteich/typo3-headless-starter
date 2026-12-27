@@ -170,7 +170,8 @@
                         "honeypot": "tx_form_formframework[contact-1][honeypot]",
                         "errors": [],
                         "failure": "",
-                        "message": ""
+                        "message": "",
+                        "element": null
                     }
                 }
             }

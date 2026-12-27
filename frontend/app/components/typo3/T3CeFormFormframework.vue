@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormField, Link } from '~/types/typo3'
+import type { Element, FormField, Link } from '~/types/typo3'
 
 /** Forms of EXT:form. The JSON comes from WebsiteForm.php in the package "forms". */
 const props = defineProps<{
@@ -19,6 +19,8 @@ const props = defineProps<{
     errors: { name: string, text: string }[]
     failure: string
     message: string
+    /** What editors have chosen instead of a message */
+    element: Element | null
   }
 }>()
 
@@ -42,8 +44,9 @@ const problem = computed(() => failure.value || current.value?.failure)
 <template>
   <section>
     <T3CeHeader v-bind="{ header, headerLayout, headerPosition, headerLink, subheader }" />
-    <div v-if="current?.message" ref="message" class="form__message" tabindex="-1" role="status">
-      <T3HtmlParser :content="current.message" />
+    <div v-if="current?.message || current?.element" ref="message" class="form__message" tabindex="-1" role="status">
+      <T3HtmlParser v-if="current.message" :content="current.message" />
+      <T3Renderer v-if="current.element" :content="[current.element]" />
     </div>
     <form v-else-if="current" class="form" novalidate @submit.prevent="send(link.href, $event)">
       <div v-if="problem || errors.length" ref="message" class="form__message form__message--error" tabindex="-1" role="alert">

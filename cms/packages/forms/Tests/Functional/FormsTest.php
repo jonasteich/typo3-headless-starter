@@ -9,10 +9,13 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use Starter\Forms\Setup\ExampleForms;
 use Starter\SitePackage\Tests\Functional\SiteTestCase;
+use TYPO3\CMS\Core\Authentication\CommandLineUserAuthentication;
+use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Form\Domain\Configuration\ConfigurationService;
+use TYPO3\CMS\Form\Mvc\Persistence\FormPersistenceManagerInterface;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 
 /**
@@ -172,12 +175,79 @@ final class FormsTest extends SiteTestCase
     #[Test]
     public function visitorsGetAnAnswerWithoutAConfirmation(): void
     {
-        $connection = $this->getConnectionPool()->getConnectionForTable('form_definition');
-        $configuration = json_decode((string)$connection->select(['configuration'], 'form_definition')->fetchOne(), true, 512, JSON_THROW_ON_ERROR);
-        unset($configuration['finishers'][1]);
-        $connection->update('form_definition', ['configuration' => $configuration], ['identifier' => 'all-fields']);
+        $this->changeForm(static fn(array $form): array => ['finishers' => [$form['finishers'][0]]] + $form);
 
         self::assertSame('Vielen Dank, Ihre Angaben wurden gesendet.', $this->readForm($this->send('/formularfelder', self::ALL_FIELDS))['message']);
+    }
+
+    #[Test]
+    public function failedMailWinsOverAConfirmationBeforeIt(): void
+    {
+        $this->changeForm(static function (array $form): array {
+            $form['finishers'][0]['options']['subject'] = '';
+            $form['finishers'] = array_reverse($form['finishers']);
+            return $form;
+        });
+
+        $form = $this->readForm($this->send('/formularfelder', self::ALL_FIELDS));
+
+        self::assertSame('', $form['message']);
+        self::assertStringStartsWith('Ihre Nachricht konnte nicht gesendet werden.', $form['failure']);
+        self::assertNotSame([], $form['fields'], 'Visitors need them to try again');
+    }
+
+    #[Test]
+    public function finisherCanHaveAnErrorMessageOfItsOwn(): void
+    {
+        $this->changeForm(static function (array $form): array {
+            $form['finishers'][0]['options'] = ['subject' => '', 'errorMessage' => 'Bitte rufen Sie uns an.'] + $form['finishers'][0]['options'];
+            return $form;
+        });
+
+        self::assertSame('Bitte rufen Sie uns an.', $this->readForm($this->send('/formularfelder', self::ALL_FIELDS))['failure']);
+    }
+
+    #[Test]
+    public function contentElementCanBeTheConfirmation(): void
+    {
+        $uid = $this->findUid('tt_content', ['header' => 'Teaser mit allen Feldern']);
+        $this->changeForm(static function (array $form) use ($uid): array {
+            $form['finishers'][1]['options']['contentElementUid'] = (string)$uid;
+            return $form;
+        });
+
+        $response = $this->send('/formularfelder', self::ALL_FIELDS);
+
+        self::assertSame(['starter_teaser', ''], [$this->readForm($response)['element']['type'], $this->readForm($response)['message']]);
+        $this->assertMatchesFixture('formularfelder-sent', $this->withoutTokens($response));
+    }
+
+    #[Test]
+    public function redirectReachesTheWebsite(): void
+    {
+        $uid = $this->findUid('pages', ['slug' => '/beispiele']);
+        $this->changeForm(static function (array $form) use ($uid): array {
+            $form['finishers'][1] = ['identifier' => 'Redirect', 'options' => ['pageUid' => (string)$uid, 'additionalParameters' => '']];
+            return $form;
+        });
+
+        $response = $this->send('/formularfelder', self::ALL_FIELDS);
+
+        self::assertSame(['redirectUrl' => '/beispiele', 'statusCode' => 303], json_decode((string)$response->getBody(), true));
+        self::assertStringContainsString('ada@example.org', $this->readMails());
+    }
+
+    #[Test]
+    public function checkboxCanHaveAnyValue(): void
+    {
+        $this->changeForm(static function (array $form): array {
+            $form['renderables'][0]['renderables'][2]['renderables'][4]['properties']['value'] = 'yes';
+            return $form;
+        });
+
+        $checkbox = $this->readForm($this->request('/formularfelder'))['fields'][2]['fields'][4];
+        self::assertSame(['Checkbox', 'yes'], [$checkbox['type'], $checkbox['options'][0]['value']]);
+        self::assertSame([], $this->readForm($this->send('/formularfelder', ['checkbox' => 'yes'] + self::ALL_FIELDS))['errors']);
     }
 
     #[Test]
@@ -188,6 +258,17 @@ final class FormsTest extends SiteTestCase
         $element = $this->fetchJson('/kontakt')['content']['colPos0'][0];
 
         self::assertSame(['Schreiben Sie uns', ''], [$element['content']['header'], $element['content']['form']]);
+    }
+
+    /** The form editor would save it with the form. */
+    #[Test]
+    public function formEditorDoesNotSeeTheDecorator(): void
+    {
+        $this->changeForm(static function (array $form): array {
+            self::assertSame('Absenden', $form['renderingOptions']['submitButtonLabel']);
+            self::assertArrayNotHasKey('formDecorator', $form['renderingOptions']);
+            return $form;
+        });
     }
 
     #[Test]
@@ -265,6 +346,19 @@ final class FormsTest extends SiteTestCase
         }
         $page->content->colPos0[0]->content->link->linkText = '';
         return $page;
+    }
+
+    /**
+     * @param callable(array<string, mixed>): array<string, mixed> $change
+     */
+    private function changeForm(callable $change): void
+    {
+        // The Core checks permissions.
+        Bootstrap::initializeBackendUser(CommandLineUserAuthentication::class);
+        Bootstrap::initializeBackendAuthentication();
+        $uid = (string)$this->findUid('form_definition', ['identifier' => 'all-fields']);
+        $forms = $this->get(FormPersistenceManagerInterface::class);
+        $forms->save($uid, $change($forms->load($uid)), []);
     }
 
     /** The snapshot of the testing framework encodes columns of the type JSON a second time. */

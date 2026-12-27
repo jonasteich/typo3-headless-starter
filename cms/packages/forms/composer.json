@@ -9,6 +9,7 @@
     "friendsoftypo3/headless": "^5.0",
     "starter/site-package": "@dev",
     "typo3/cms-core": "^14.3",
+    "typo3/cms-extbase": "^14.3",
     "typo3/cms-form": "^14.3"
   },
   "autoload": {

@@ -2642,13 +2642,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/forms",
-                "reference": "aecf0803f16ffa51f6ba5dc48660d8f25549c1e0"
+                "reference": "6bc0bef5ea6ae0d460d99221011f2a5602c0e907"
             },
             "require": {
                 "friendsoftypo3/headless": "^5.0",
                 "php": "^8.4",
                 "starter/site-package": "@dev",
                 "typo3/cms-core": "^14.3",
+                "typo3/cms-extbase": "^14.3",
                 "typo3/cms-form": "^14.3"
             },
             "type": "typo3-cms-extension",

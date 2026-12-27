@@ -56,6 +56,7 @@ export interface FormField {
   required: boolean
   /** Several with "MultiCheckbox" and "MultiSelect", none if it is empty */
   value: string[]
+  /** With "Checkbox" one without a label: what the browser sends if it is ticked */
   options: { value: string, label: string }[]
   attributes: Record<string, string> | null
   /** Only in a "Fieldset" */

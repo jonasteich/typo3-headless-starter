@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { expectFocusKept, findProblems, openPage } from './helpers';
+import { expectFocusKept, findBarriers, findProblems, openPage } from './helpers';
 
 /** Mails with this text that Mailpit has received, see "ddev launch -m". */
 async function findMails(page: Page, text: string): Promise<{ To: { Address: string }[], ReplyTo: { Address: string }[] }[]> {
@@ -45,6 +45,7 @@ test('visitors send every kind of field', async ({ page }) => {
   await openPage(page, '/formularfelder');
   await page.getByRole('button', { name: 'Absenden' }).click();
   await expect(page.getByRole('alert').getByRole('listitem')).toHaveCount(3);
+  expect(await findBarriers(page)).toEqual([]);
 
   await page.getByRole('textbox', { name: 'Text', exact: true }).fill(marker);
   await page.getByLabel('E-Mail').fill('ada@example.org');

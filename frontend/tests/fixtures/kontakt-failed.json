@@ -174,7 +174,8 @@
                         "honeypot": "tx_form_formframework[contact-1][honeypot]",
                         "errors": [],
                         "failure": "Ihre Nachricht konnte nicht gesendet werden. Ihre Eingaben sind noch da, bitte versuchen Sie es später noch einmal.",
-                        "message": ""
+                        "message": "",
+                        "element": null
                     }
                 }
             }

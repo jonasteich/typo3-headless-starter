@@ -32,12 +32,13 @@ final class WebsiteForm extends RichTextFormDefinitionDecorator
     public function __invoke(array $definition, int $currentPage): array
     {
         $this->formId = $definition['identifier'];
-        ['message' => $message, 'failure' => $failure] = $this->readResult();
+        ['message' => $message, 'element' => $element, 'failure' => $failure] = $this->readResult();
         // Nothing is left to fill in after sending.
-        $fields = $message === '' ? $this->createFields($definition['renderables'][$currentPage]['renderables'] ?? []) : [];
+        $isOpen = $message === '' && $element === null;
+        $fields = $isOpen ? $this->createFields($definition['renderables'][$currentPage]['renderables'] ?? []) : [];
         return [
             'id' => $this->formId,
-            'submit' => $message === '' ? $this->translateSubmitButton($definition['renderingOptions'] ?? []) : '',
+            'submit' => $isOpen ? $this->translateSubmitButton($definition['renderingOptions'] ?? []) : '',
             'fields' => $fields,
             // Tokens and state are new in every answer.
             'hidden' => array_values($this->hidden),
@@ -46,6 +47,8 @@ final class WebsiteForm extends RichTextFormDefinitionDecorator
             'errors' => $this->createErrors(),
             'failure' => $failure,
             'message' => $message,
+            // Instead of a message, editors can choose a content element.
+            'element' => $element,
         ];
     }
 
@@ -57,6 +60,7 @@ final class WebsiteForm extends RichTextFormDefinitionDecorator
     private function translateSubmitButton(array $renderingOptions): string
     {
         $form = ['identifier' => $this->formId, 'type' => 'Page', 'renderingOptions' => ['submitButtonLabel' => $renderingOptions['submitButtonLabel'] ?? '']];
+        // The files of the prototype are not part of the definition.
         $renderingOptions['translation']['translationFiles'][] = self::TEXTS;
         $label = GeneralUtility::makeInstance(FormTranslationService::class)
             ->translateElementValue($form, ['submitButtonLabel'], ['identifier' => $this->formId, 'renderingOptions' => $renderingOptions]);
@@ -97,7 +101,7 @@ final class WebsiteForm extends RichTextFormDefinitionDecorator
         $attributes = $properties['fluidAdditionalAttributes'] ?? [];
         // Only these two may contain formatted text, such as the link to the privacy policy.
         $html = match ($element['type']) {
-            'Checkbox' => (string)($element['label'] ?? ''),
+            'Checkbox' => str_contains((string)($element['label'] ?? ''), '<') ? $element['label'] : '',
             'StaticText' => (string)($properties['text'] ?? ''),
             default => '',
         };
@@ -108,14 +112,18 @@ final class WebsiteForm extends RichTextFormDefinitionDecorator
         foreach ($properties['options'] ?? [] as $value => $label) {
             $options[] = ['value' => (string)$value, 'label' => (string)$label];
         }
-        $isFormatted = $element['type'] === 'StaticText' || str_contains($html, '<');
+        if ($element['type'] === 'Checkbox') {
+            // What the browser sends if it is ticked
+            $options[] = ['value' => (string)($properties['value'] ?? 1), 'label' => ''];
+        }
+        $html = $html === '' ? '' : $this->processRichText($html);
         return [
             // A text or a group is nothing the browser sends.
             'name' => in_array($element['type'], ['StaticText', 'Fieldset'], true) ? '' : $name,
             'type' => $element['type'],
             'label' => trim(strip_tags((string)($element['label'] ?? ''))),
-            // A paragraph is not allowed inside of a label.
-            'html' => $html !== '' && $isFormatted ? str_replace($element['type'] === 'Checkbox' ? ['<p>', '</p>'] : [], '', $this->processRichText($html)) : '',
+            // What the Core allows inside of a label, so no paragraph
+            'html' => $element['type'] === 'Checkbox' ? trim(strip_tags($html, '<a><br><i><strong>')) : $html,
             'description' => (string)($properties['elementDescription'] ?? ''),
             'required' => in_array('NotEmpty', array_column($element['validators'] ?? [], 'identifier'), true),
             'value' => array_values(array_filter(array_map(strval(...), (array)($element['defaultValue'] ?? [])), static fn(string $value): bool => $value !== '')),
@@ -144,22 +152,38 @@ final class WebsiteForm extends RichTextFormDefinitionDecorator
     }
 
     /**
-     * The finishers of this package answer with JSON. EXT:headless decodes it, unless there are several answers.
+     * Every finisher answers with a line of JSON, see the templates of this package. EXT:headless decodes it if there
+     * is one, and passes on the text of several. If one has failed, visitors have to send the form again.
      *
-     * @return array{message: string, failure: string}
+     * @return array{message: string, element: array<string, mixed>|null, failure: string}
      */
     private function readResult(): array
     {
+        $result = ['message' => '', 'element' => null, 'failure' => ''];
         if (($this->formStatus['status'] ?? null) !== 'success') {
-            return ['message' => '', 'failure' => ''];
+            return $result;
         }
-        $answer = $this->formStatus['actionAfterSuccess'] ?? null;
-        $message = (string)($answer->message ?? '');
-        $failure = (string)($answer->failure ?? '');
-        if ($message === '' && $failure === '') {
+        $answer = json_decode((string)json_encode($this->formStatus['actionAfterSuccess'] ?? []), true);
+        $answers = [$answer];
+        foreach (explode("\n", (string)($answer['message'] ?? '')) as $line) {
+            $decoded = json_decode(trim($line), true);
+            if (is_array($decoded)) {
+                $answers[] = $decoded;
+            }
+        }
+        if (count($answers) > 1) {
+            array_shift($answers);
+        }
+        $failure = implode(' ', array_column($answers, 'failure'));
+        if ($failure !== '') {
+            return ['failure' => $failure] + $result;
+        }
+        $result['message'] = implode('', array_column($answers, 'message'));
+        $result['element'] = array_column($answers, 'element')[0] ?? null;
+        if ($result['message'] === '' && $result['element'] === null) {
             // A form without a confirmation. Visitors would send it again.
-            $message = (string)LocalizationUtility::translate('LLL:' . self::TEXTS . ':form.sent');
+            $result['message'] = (string)LocalizationUtility::translate('LLL:' . self::TEXTS . ':form.sent');
         }
-        return ['message' => $message, 'failure' => $failure];
+        return $result;
     }
 }

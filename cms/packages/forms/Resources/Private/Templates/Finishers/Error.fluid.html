@@ -1,3 +1,3 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<f:spaceless><f:variable name="text"><f:translate key="LLL:EXT:starter_forms/Resources/Private/Language/forms.xlf:form.finisher.error" /></f:variable>{f:format.json(value: {failure: text}) -> f:format.raw()}</f:spaceless>
+{f:format.json(value: {failure: message}) -> f:format.raw()}
 </html>

@@ -187,7 +187,8 @@
                             }
                         ],
                         "failure": "",
-                        "message": ""
+                        "message": "",
+                        "element": null
                     }
                 }
             }

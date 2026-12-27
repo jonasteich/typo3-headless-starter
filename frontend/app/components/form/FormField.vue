@@ -13,11 +13,12 @@ const id = computed(() => `${idPrefix}-${field.name}`)
 const error = computed(() => errors.find(({ name }) => name === field.name)?.text)
 const single = computed({ get: () => values.value[field.name] as string, set: value => values.value[field.name] = value })
 const several = computed({ get: () => values.value[field.name] as string[], set: value => values.value[field.name] = value })
+const isGroup = computed(() => ['RadioButton', 'MultiCheckbox'].includes(field.type))
 const described = computed(() => ({
-  'aria-invalid': error.value ? true : undefined,
+  // Not allowed on a group. Its message is in the description.
+  'aria-invalid': error.value && !isGroup.value ? true : undefined,
   'aria-describedby': [error.value && `${id.value}-error`, field.description && `${id.value}-description`].filter(Boolean).join(' ') || undefined,
 }))
-const isGroup = computed(() => ['RadioButton', 'MultiCheckbox'].includes(field.type))
 </script>
 
 <template>
@@ -33,7 +34,7 @@ const isGroup = computed(() => ['RadioButton', 'MultiCheckbox'].includes(field.t
   <component :is="isGroup ? 'fieldset' : 'div'" v-else class="form__field" v-bind="isGroup ? described : {}">
     <label v-if="field.type === 'Checkbox'" class="form__choice">
       <!-- One value in a list: Vue sends nothing if it is not ticked. -->
-      <input :id="id" v-model="several" type="checkbox" value="1" :name="field.name" :required="field.required" v-bind="described">
+      <input :id="id" v-model="several" type="checkbox" :value="field.options[0]!.value" :name="field.name" :required="field.required" v-bind="described">
       <!-- eslint-disable-next-line vue/no-v-html -->
       <span v-if="field.html" v-html="field.html" />
       <span v-else>{{ field.label }}</span>

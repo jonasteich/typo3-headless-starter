@@ -4,11 +4,11 @@ New entries at the top. Every entry says what already exists and why that is not
 
 ## The package `forms` around EXT:form
 
-EXT:form brings the editor, validation, mails and spam protection, and EXT:headless outputs its forms. Nothing of that is replaced. EXT:headless outputs the bare definition though: errors without the order of the fields, field types without a component, and a failed mail as success. `WebsiteForm.php` turns it into what the component needs. It is registered as XClass because EXT:headless reads another decorator only from the definition of each single form, which forms built in the backend cannot set.
+EXT:form brings the editor, validation, mails and spam protection, and EXT:headless outputs its forms. Nothing of that is replaced. EXT:headless outputs the bare definition though: errors without the order of the fields, field types without a component, and a failed mail as success. `WebsiteForm.php` turns it into what the component needs. EXT:headless reads its decorator from the definition of each form, which forms built in the backend cannot set, so a listener for `AfterFormDefinitionLoadedEvent` sets it for all of them.
 
 - **Who does what:** as in the groups of the Core, administrators build forms in the module "Forms", and editors place them and set recipient, subject and confirmation in the element. Forms in `Resources/Private/Forms` belong to Git and are read-only in the backend, those from the module are in the database. TYPO3 14 deprecates forms in `fileadmin`.
 - **What the form editor does not offer:** several steps, uploads, passwords, countries and columns, because no component exists for them. A mail to the visitor is missing because anybody could send texts to other people with our address as sender. To add one, remove its line in `Configuration/Form/Website/config.yaml`; a test then asks for the component.
-- **Three listeners** close gaps of EXT:form: it accepts spaces in a required field and any text for a selection, and it knows no default sender.
+- **Three more listeners** close gaps of EXT:form: it accepts spaces in a required field and any text for a selection, and it knows no default sender.
 - **Entries are only sent, not stored.** So there is nothing to delete after some time, but a mail that gets lost is lost. If sending fails, visitors are told and keep what they have typed.
 
 ## Deployment with Deployer, and `.env` on the servers
@@ -49,9 +49,9 @@ Claude Code has its own hooks, but they only work if the session starts in the p
 
 The Core grants permissions per group but knows no difference between content and personal data. Permissions by prefix also gave editors customer data. That is why `Configuration/Editors.yaml` of every package names its tables, and `project:setup` reports missing ones.
 
-## No forms and no login
+## No login
 
-EXT:headless can output EXT:form and EXT:felogin as JSON, but the Nuxt module has no components for them. Only the path through Nuxt for POST, cookies and redirects is prepared. The rest is added when a project needs it, see the skill `forms`.
+EXT:headless can output EXT:felogin as JSON, but the Nuxt module has no component for it. Only the path through Nuxt for POST, cookies and redirects is prepared. The rest is added when a project needs it, see the skill `forms`.
 
 ## Own path to TYPO3 in the Nuxt server
 

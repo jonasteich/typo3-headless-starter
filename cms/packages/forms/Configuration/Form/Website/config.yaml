@@ -48,6 +48,9 @@ prototypes:
       ContentElement: { formEditor: { group: ~ } }
       CountrySelect: { formEditor: { group: ~ } }
       DatePicker: { formEditor: { group: ~ } }
+    validatorsDefinition:
+      OfferedValues:
+        implementationClassName: Starter\Forms\Validation\OfferedValuesValidator
     finishersDefinition:
       Confirmation:
         options:

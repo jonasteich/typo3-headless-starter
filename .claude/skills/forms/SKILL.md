@@ -17,6 +17,7 @@ The package `cms/packages/forms` is finished. Another form needs no PHP and no V
 
 - Formatted texts of a finisher (`message`) start with `<p>` in the YAML, as the editor in the backend writes them. TYPO3 stops translating a text as soon as the saved one differs, so visitors would read English after the first save. `editor-forms.spec.ts` checks the contact form only.
 - A new field type: remove its line in `Configuration/Form/Website/config.yaml`, add it to `ExampleForms.php` and `FormField.vue`. Steps, uploads and a summary also need `WebsiteForm.php`.
+- Every finisher answers with one line of JSON (`message`, `element` or `failure`), also if there are several. Editors may put the confirmation before the mail, and choose a content element for it.
 - The snapshot of the testing framework encodes JSON columns twice, `FormsTest` repairs the forms from the database.
 
 ## Order, for everything else
