@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" datatype="plaintext" original="forms.xlf" product-name="starter_forms">
+        <body>
+            <trans-unit id="contact.element.contact.renderingOptions.submitButtonLabel">
+                <source>Send message</source>
+            </trans-unit>
+            <trans-unit id="contact.element.name.properties.label">
+                <source>Name</source>
+            </trans-unit>
+            <trans-unit id="contact.element.email.properties.label">
+                <source>Email address</source>
+            </trans-unit>
+            <trans-unit id="contact.element.phone.properties.label">
+                <source>Phone</source>
+            </trans-unit>
+            <trans-unit id="contact.element.phone.properties.elementDescription">
+                <source>Only if you would like us to call you back.</source>
+            </trans-unit>
+            <trans-unit id="contact.element.message.properties.label">
+                <source>Message</source>
+            </trans-unit>
+            <trans-unit id="contact.finisher.EmailToReceiver.subject">
+                <source>Message from {name}</source>
+            </trans-unit>
+            <trans-unit id="contact.finisher.EmailToReceiver.title">
+                <source>Message from the contact form</source>
+            </trans-unit>
+            <trans-unit id="contact.finisher.Confirmation.message">
+                <source>Thank you for your message. We will get back to you as soon as possible.</source>
+            </trans-unit>
+            <trans-unit id="validation.error.1221560910">
+                <source>Please fill in this field.</source>
+            </trans-unit>
+            <trans-unit id="validation.error.1221560718">
+                <source>Please fill in this field.</source>
+            </trans-unit>
+            <trans-unit id="validation.error.1347992400">
+                <source>Please fill in this field.</source>
+            </trans-unit>
+            <trans-unit id="validation.error.1347992453">
+                <source>Please fill in this field.</source>
+            </trans-unit>
+            <trans-unit id="validation.error.1221559976">
+                <source>Please enter a complete email address, such as name@example.com.</source>
+            </trans-unit>
+            <trans-unit id="validation.error.1238108069">
+                <source>Please enter no more than %s characters.</source>
+            </trans-unit>
+            <trans-unit id="form.honeypot.error">
+                <source>Our spam protection has stopped the form. Please reload the page and try again.</source>
+            </trans-unit>
+            <trans-unit id="validation.error.1798000101">
+                <source>Please choose one of the offered values.</source>
+            </trans-unit>
+            <trans-unit id="form.finisher.error">
+                <source>Your message could not be sent. Your entries are still here, please try again later.</source>
+            </trans-unit>
+            <trans-unit id="form.sent">
+                <source>Thank you, your entries have been sent.</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

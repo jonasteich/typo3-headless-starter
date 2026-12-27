@@ -31,7 +31,7 @@ Every rule comes from a bug that slipped through despite green tests. Check the 
 
 ## Forms and login
 
-Read the skill `forms`. The POST path and cookies are solved in the starter, EXT:form and EXT:felogin are not installed.
+Read the skill `forms`. The POST path, cookies and EXT:form (package `forms`) are solved in the starter, EXT:felogin is not installed.
 
 ## Caching and time
 

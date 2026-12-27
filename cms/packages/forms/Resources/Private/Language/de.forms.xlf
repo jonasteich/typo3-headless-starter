@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file source-language="en" target-language="de" datatype="plaintext" original="forms.xlf" product-name="starter_forms">
+        <body>
+            <trans-unit id="contact.element.contact.renderingOptions.submitButtonLabel" approved="yes">
+                <source>Send message</source>
+                <target>Nachricht senden</target>
+            </trans-unit>
+            <trans-unit id="contact.element.name.properties.label" approved="yes">
+                <source>Name</source>
+                <target>Name</target>
+            </trans-unit>
+            <trans-unit id="contact.element.email.properties.label" approved="yes">
+                <source>Email address</source>
+                <target>E-Mail-Adresse</target>
+            </trans-unit>
+            <trans-unit id="contact.element.phone.properties.label" approved="yes">
+                <source>Phone</source>
+                <target>Telefon</target>
+            </trans-unit>
+            <trans-unit id="contact.element.phone.properties.elementDescription" approved="yes">
+                <source>Only if you would like us to call you back.</source>
+                <target>Nur wenn wir Sie zurückrufen sollen.</target>
+            </trans-unit>
+            <trans-unit id="contact.element.message.properties.label" approved="yes">
+                <source>Message</source>
+                <target>Nachricht</target>
+            </trans-unit>
+            <trans-unit id="contact.finisher.EmailToReceiver.subject" approved="yes">
+                <source>Message from {name}</source>
+                <target>Nachricht von {name}</target>
+            </trans-unit>
+            <trans-unit id="contact.finisher.EmailToReceiver.title" approved="yes">
+                <source>Message from the contact form</source>
+                <target>Nachricht aus dem Kontaktformular</target>
+            </trans-unit>
+            <trans-unit id="contact.finisher.Confirmation.message" approved="yes">
+                <source>Thank you for your message. We will get back to you as soon as possible.</source>
+                <target>Vielen Dank für Ihre Nachricht. Wir melden uns so bald wie möglich.</target>
+            </trans-unit>
+            <trans-unit id="validation.error.1221560910" approved="yes">
+                <source>Please fill in this field.</source>
+                <target>Bitte füllen Sie dieses Feld aus.</target>
+            </trans-unit>
+            <trans-unit id="validation.error.1221560718" approved="yes">
+                <source>Please fill in this field.</source>
+                <target>Bitte füllen Sie dieses Feld aus.</target>
+            </trans-unit>
+            <trans-unit id="validation.error.1347992400" approved="yes">
+                <source>Please fill in this field.</source>
+                <target>Bitte füllen Sie dieses Feld aus.</target>
+            </trans-unit>
+            <trans-unit id="validation.error.1347992453" approved="yes">
+                <source>Please fill in this field.</source>
+                <target>Bitte füllen Sie dieses Feld aus.</target>
+            </trans-unit>
+            <trans-unit id="validation.error.1221559976" approved="yes">
+                <source>Please enter a complete email address, such as name@example.com.</source>
+                <target>Bitte geben Sie eine vollständige E-Mail-Adresse ein, zum Beispiel name@example.com.</target>
+            </trans-unit>
+            <trans-unit id="validation.error.1238108069" approved="yes">
+                <source>Please enter no more than %s characters.</source>
+                <target>Bitte geben Sie höchstens %s Zeichen ein.</target>
+            </trans-unit>
+            <trans-unit id="form.honeypot.error" approved="yes">
+                <source>Our spam protection has stopped the form. Please reload the page and try again.</source>
+                <target>Unser Spamschutz hat das Formular angehalten. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.</target>
+            </trans-unit>
+            <trans-unit id="validation.error.1798000101" approved="yes">
+                <source>Please choose one of the offered values.</source>
+                <target>Bitte wählen Sie einen der angebotenen Werte.</target>
+            </trans-unit>
+            <trans-unit id="form.finisher.error" approved="yes">
+                <source>Your message could not be sent. Your entries are still here, please try again later.</source>
+                <target>Ihre Nachricht konnte nicht gesendet werden. Ihre Eingaben sind noch da, bitte versuchen Sie es später noch einmal.</target>
+            </trans-unit>
+            <trans-unit id="form.sent" approved="yes">
+                <source>Thank you, your entries have been sent.</source>
+                <target>Vielen Dank, Ihre Angaben wurden gesendet.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

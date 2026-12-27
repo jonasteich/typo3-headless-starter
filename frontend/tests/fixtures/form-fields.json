@@ -1,0 +1,17 @@
+[
+    "Checkbox",
+    "Date",
+    "Email",
+    "Fieldset",
+    "Hidden",
+    "MultiCheckbox",
+    "MultiSelect",
+    "Number",
+    "RadioButton",
+    "SingleSelect",
+    "StaticText",
+    "Telephone",
+    "Text",
+    "Textarea",
+    "Url"
+]

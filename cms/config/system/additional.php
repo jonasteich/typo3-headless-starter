@@ -43,6 +43,9 @@ defined('TYPO3') or die();
         }
     }
 
+    // The website waits 20 seconds for a form, PHP a minute for the mail server. Visitors would read that sending failed, and the mail leaves afterwards.
+    ini_set('default_socket_timeout', '10');
+
     if ($env('TYPO3_TRUSTED_HOSTS') !== '') {
         $configuration['SYS']['trustedHostsPattern'] = $env('TYPO3_TRUSTED_HOSTS');
     }

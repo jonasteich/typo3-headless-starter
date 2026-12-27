@@ -2,6 +2,15 @@
 
 New entries at the top. Every entry says what already exists and why that is not enough.
 
+## The package `forms` around EXT:form
+
+EXT:form brings the editor, validation, mails and spam protection, and EXT:headless outputs its forms. Nothing of that is replaced. EXT:headless outputs the bare definition though: errors without the order of the fields, field types without a component, and a failed mail as success. `WebsiteForm.php` turns it into what the component needs. It is registered as XClass because EXT:headless reads another decorator only from the definition of each single form, which forms built in the backend cannot set.
+
+- **Who does what:** as in the groups of the Core, administrators build forms in the module "Forms", and editors place them and set recipient, subject and confirmation in the element. Forms in `Resources/Private/Forms` belong to Git and are read-only in the backend, those from the module are in the database. TYPO3 14 deprecates forms in `fileadmin`.
+- **What the form editor does not offer:** several steps, uploads, passwords, countries and columns, because no component exists for them. A mail to the visitor is missing because anybody could send texts to other people with our address as sender. To add one, remove its line in `Configuration/Form/Website/config.yaml`; a test then asks for the component.
+- **Three listeners** close gaps of EXT:form: it accepts spaces in a required field and any text for a selection, and it knows no default sender.
+- **Entries are only sent, not stored.** So there is nothing to delete after some time, but a mail that gets lost is lost. If sending fails, visitors are told and keep what they have typed.
+
 ## Deployment with Deployer, and `.env` on the servers
 
 The TYPO3 documentation names Deployer and its TYPO3 recipe for servers with SSH. Its chapter on Docker in production is still marked as experimental. The recipe knows no second application next to TYPO3, shares `settings.php`, which belongs to Git here, and `rollback` would switch to releases whose deployment had failed. `cms/deploy.php` adds only that.

@@ -61,6 +61,22 @@ describe('pages', () => {
     expect(website.log()).not.toContain('does not exist')
   })
 
+  it('shows every field the form editor offers', async () => {
+    const page = fixture('formularfelder')
+    website.answer(page.slug, { body: page })
+    const html = await (await website.get(page.slug)).text()
+
+    type Field = { type: string, name: string, fields: Field[] }
+    const flatten = (fields: Field[]): Field[] => fields.flatMap(field => [field, ...flatten(field.fields)])
+    const { fields, hidden } = page.content.colPos0[0].content.form
+    const shown = flatten(fields)
+    expect([...new Set([...shown.map(({ type }) => type), hidden.length ? 'Hidden' : ''])].sort(), 'add new types to ExampleForms.php and FormField.vue').toEqual(fixture('form-fields'))
+    const inputs = [...html.matchAll(/<(?:input|select|textarea)[^>]* name="([^"]*?)(?:\[\])?"/g)].map(([, name]) => name)
+    expect(shown.filter(({ type, name }) => !['StaticText', 'Fieldset'].includes(type) && !inputs.includes(name))).toEqual([])
+    // Otherwise the browser would send another value than the one it shows.
+    expect(html).toMatch(/type="radio"[^>]*value="b"[^>]* checked|checked[^>]*type="radio"[^>]*value="b"/)
+  })
+
   it('writes title, description and addresses for search engines', async () => {
     website.answer('/beispiele', { body: fixture('beispiele') })
     const html = await (await website.get('/beispiele')).text()

@@ -43,3 +43,21 @@ export interface Image {
   height: number
   alternative: string | null
 }
+
+/** Field of a form in EXT:form, see WebsiteForm.php */
+export interface FormField {
+  /** Empty for a text or a group */
+  name: string
+  type: string
+  label: string
+  /** The label of a checkbox or a text between the fields, if it is formatted */
+  html: string
+  description: string
+  required: boolean
+  /** Several with "MultiCheckbox" and "MultiSelect", none if it is empty */
+  value: string[]
+  options: { value: string, label: string }[]
+  attributes: Record<string, string> | null
+  /** Only in a "Fieldset" */
+  fields: FormField[]
+}

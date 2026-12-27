@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Starter\SitePackage\Setup;
 
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Site\SiteFinder;
 
 /**
  * One page with every content block and one with the elements of the Core. The tests on both sides use
@@ -20,19 +18,18 @@ final readonly class ExamplePages implements ExampleContent
     private const string SLUG = '/beispiele';
 
     public function __construct(
-        private ConnectionPool $connectionPool,
+        private ExampleParent $parent,
         private RecordWriter $writer,
-        private SiteFinder $siteFinder,
         private ExampleImage $image,
     ) {}
 
     public function create(): bool
     {
-        if ($this->connectionPool->getConnectionForTable('pages')->count('*', 'pages', ['slug' => self::SLUG, 'deleted' => 0]) > 0) {
+        $rootPageId = $this->parent->findForNewPage(self::SLUG);
+        if ($rootPageId === null) {
             return false;
         }
-        $rootPageId = $this->siteFinder->getSiteByIdentifier('main')->getRootPageId();
-        $this->createCoreElements($this->createContentBlocks($rootPageId));
+        $this->createCoreElements($this->createContentBlocks($rootPageId), $rootPageId);
         return true;
     }
 
@@ -139,7 +136,7 @@ final readonly class ExamplePages implements ExampleContent
      *
      * @param array<string, int> $examples
      */
-    private function createCoreElements(array $examples): void
+    private function createCoreElements(array $examples, int $rootPageId): void
     {
         $elements = [
             ['CType' => 'header', 'header' => 'Überschrift', 'subheader' => 'Unterzeile'],
@@ -156,7 +153,7 @@ final readonly class ExamplePages implements ExampleContent
             ['CType' => 'bullets', 'header' => 'Liste', 'bodytext' => "Eins\nZwei"],
             ['CType' => 'table', 'header' => 'Tabelle', 'bodytext' => "Tag|Zeit\nMontag|9 Uhr", 'table_caption' => 'Öffnungszeiten', 'table_header_position' => 1],
             ['CType' => 'uploads', 'header' => 'Downloads', 'media' => 'NEWmedia', 'filelink_size' => 1],
-            ['CType' => 'menu_subpages', 'header' => 'Unterseiten', 'pages' => (string)$this->siteFinder->getSiteByIdentifier('main')->getRootPageId()],
+            ['CType' => 'menu_subpages', 'header' => 'Unterseiten', 'pages' => (string)$rootPageId],
             ['CType' => 'shortcut', 'records' => 'tt_content_' . $examples['NEWfull']],
         ];
         $content = [];

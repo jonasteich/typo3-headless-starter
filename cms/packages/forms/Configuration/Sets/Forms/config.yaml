@@ -1,0 +1,6 @@
+name: starter/forms
+label: 'Forms'
+dependencies:
+  - typo3/form
+  - friendsoftypo3/headless
+  - starter/site-package

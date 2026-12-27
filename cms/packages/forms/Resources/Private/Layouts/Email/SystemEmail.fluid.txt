@@ -1,0 +1,3 @@
+<f:render section="Title" />
+
+<f:render section="Main" />
