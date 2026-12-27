@@ -47,6 +47,11 @@ defined('TYPO3') or die();
         $configuration['SYS']['trustedHostsPattern'] = $env('TYPO3_TRUSTED_HOSTS');
     }
 
+    // The backend only over HTTPS, except in an installation without TLS such as in CI. TYPO3 then also sends Strict-Transport-Security there.
+    $configuration['BE']['lockSSL'] = !str_starts_with($env('TYPO3_BASE_URL'), 'http://');
+    // Receives a mail after several failed logins.
+    $configuration['BE']['warning_email_addr'] = $env('TYPO3_WARNING_EMAIL');
+
     // Editors log in at the address of TYPO3, but preview pages at the address of the website.
     $configuration['BE']['cookieDomain'] = $env('TYPO3_BACKEND_COOKIE_DOMAIN');
 
