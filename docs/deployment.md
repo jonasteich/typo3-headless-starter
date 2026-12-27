@@ -4,7 +4,7 @@
 
 - TYPO3: PHP 8.4 with the extensions `composer check-platform-reqs` names, ImageMagick or GraphicsMagick, MariaDB 10.11 (the version CI tests) or another database TYPO3 14 supports. The web server delivers `cms/public` only, never `cms`. Apache uses `public/.htaccess`, for nginx start with the [example of TYPO3](https://docs.typo3.org/m/typo3/reference-coreapi/14.3/en-us/Security/GuidelinesAdministrators/RestrictAccessToFiles.html): it denies more files than the one of DDEV in `.ddev/nginx_full` and protects uploaded SVG files.
 - Website: Node.js 24 as a service, behind a proxy with TLS.
-- File permissions as [TYPO3 recommends](https://docs.typo3.org/permalink/t3coreapi:file-permissions-composer@14.3): the web server only writes to `cms/public/fileadmin`, `cms/public/typo3temp` and `cms/var`. Everything else is read-only for it, including `cms/config`. That takes two users: one deploys and owns the files, the web server runs as another. Both write to the three folders, so give them a common group there.
+- File permissions as [TYPO3 recommends](https://docs.typo3.org/permalink/t3coreapi:file-permissions-composer@14.3): the web server only writes to `cms/public/fileadmin`, `cms/public/typo3temp` and `cms/var`. Everything else is read-only for it, including `cms/config`. That takes two users: one deploys and owns the files, the web server runs as another. Both write to the three folders: Deployer gives them the permissions with `setfacl`, without it use a common group.
 - `cms/public/fileadmin` and `cms/var` belong to the installation, not to a release: keep them if every release has a folder of its own. Everything else comes from Git and `composer install`.
 
 ## Environment variables
@@ -44,36 +44,81 @@ Both addresses only work over HTTPS: the proxy redirects HTTP and sends `Strict-
 
 Visitors do not need TYPO3. Access to the address of the CMS can be restricted to editors and the Nuxt server.
 
-## First installation
+## Deployment over SSH
+
+[Deployer](https://deployer.org) with its TYPO3 recipe, which the [TYPO3 documentation](https://docs.typo3.org/m/typo3/reference-coreapi/14.3/en-us/Administration/Deployment/Tools/Deployer/Index.html) names. The servers are at the top of `cms/deploy.php`. Every version gets a folder of its own in `releases` with TYPO3 and the finished website, and the symlink `current` switches both at once. If a step fails, the old version stays online. If the website does not answer after the switch, the old one comes back.
 
 ```bash
-cd cms
-composer install --no-dev
-ADMIN_PASSWORD='…' build/setup.sh
+ddev auth ssh                                       # makes your SSH key known to DDEV
+ddev exec vendor/bin/dep deploy staging             # the last commit, never uncommitted changes
+ddev exec vendor/bin/dep rollback staging           # back to the version before
 ```
 
-The script expects an empty database and creates the root page, the group `Editor` and the administrator account, no example content. `ADMIN_USERNAME` and `ADMIN_EMAIL` set name and address of the account.
+### Preparing a server
+
+Once for staging and once for production, here with `staging`. Both can be on the same computer, with different ports for the website (`website_url` in `cms/deploy.php`).
+
+1. Install what is listed at the top, and `rsync`, `acl`, `unzip`, `curl` and Composer.
+2. Create an empty database, the user `deploy` with your SSH key, and the folder: `install -d -o deploy /var/www/staging/shared`.
+3. Write the variables of TYPO3 to `/var/www/staging/shared/.env` and those of the website to `/var/www/staging/shared/website.env`, one `NAME=value` per line, values with special characters in single quotes. TYPO3 reads its file itself, in the web server, on the console and in cron jobs. Only the web server may read them as well: `chown deploy:www-data`, `chmod 640`.
+4. Website as a service, `/etc/systemd/system/website-staging.service`, then `systemctl enable website-staging`. It only starts with the first deployment:
+
+   ```ini
+   [Unit]
+   After=network.target
+
+   [Service]
+   User=www-data
+   EnvironmentFile=/var/www/staging/shared/website.env
+   ExecStart=/usr/bin/node /var/www/staging/current/website/server/index.mjs
+   Restart=always
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+5. Allow `deploy` to restart it, and nothing else, with `visudo -f /etc/sudoers.d/deploy`:
+
+   ```
+   deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart website-staging
+   ```
+
+6. Web server for TYPO3 with the document root `/var/www/staging/current/public`. In nginx, PHP has to get the real path instead of the symlink, otherwise it keeps running the old version:
+
+   ```nginx
+   fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+   fastcgi_param DOCUMENT_ROOT $realpath_root;
+   ```
+
+7. Deploy for the first time from your computer. Deployer asks for the password of the administrator account and creates homepage, the group `Editor` and the account, no example content. `ADMIN_USERNAME` and `ADMIN_EMAIL` in `.env` set its name and address.
+
+If the first deployment stops while it sets up TYPO3, empty the database before the next attempt.
 
 [TYPO3 recommends](https://docs.typo3.org/m/typo3/reference-coreapi/14.3/en-us/Administration/PermissionsManagement/GeneralRecommendations/Index.html) an account for every person, with their name instead of `admin` or `editor`, permissions only through groups, an expiry date for temporary accounts, and a second factor (multi-factor authentication), which users set up in their profile.
 
+### Automatically with GitHub
+
+`.github/workflows/deploy.yaml` deploys every commit on `main` to staging once CI has passed. Production is started by hand under Actions > Deployment, also to go back to the version before. It only takes commits that CI has passed.
+
+1. Settings > Environments: create `staging` and `production`. For production add “Required reviewers”, if your GitHub plan has them.
+2. In both, the secrets `SSH_PRIVATE_KEY` (a key of its own without a password, its public part in `~deploy/.ssh/authorized_keys`) and `SSH_KNOWN_HOSTS` (output of `ssh-keyscan <server>`, compared with the fingerprint your host names).
+3. Do the first deployment to each server from your computer.
+4. Settings > Secrets and variables > Actions > Variables: `DEPLOYMENT` = `true`. Nothing is deployed before that.
+
+### Without Deployer
+
+TYPO3 first, then the website. If a change removes a field from the JSON, the website that no longer needs it goes online first. Only `.output` has to go to the server, it contains all dependencies.
+
 ```bash
-cd frontend
-npm ci && npm run build
-node .output/server/index.mjs     # as a service that restarts on errors
+cd cms && composer install --no-dev
+ADMIN_PASSWORD='…' build/setup.sh           # only the first time, with an empty database
+build/deploy.sh                             # every further time
+cd ../frontend && npm ci && npm run build   # then restart the service
 ```
 
-Only `.output` has to go to the server, it contains all dependencies.
+### What the scripts report
 
-## Every further deployment
-
-TYPO3 first, then the website. If a change removes a field from the JSON, the website that no longer needs it goes online first.
-
-```bash
-cd cms && composer install --no-dev && build/deploy.sh
-cd frontend && npm ci && npm run build      # then restart the service
-```
-
-Both commands print `TODO` at the end if permissions have to be decided. Editors only see new tables once `Configuration/Editors.yaml` of their package names them under `tables`. Personal data belongs under `restrictedTables`.
+They print `TODO` at the end if permissions have to be decided. Editors only see new tables once `Configuration/Editors.yaml` of their package names them under `tables`. Personal data belongs under `restrictedTables`.
 
 The script also runs the upgrade wizards of TYPO3. If one fails, it stops: read the message, the website is not updated yet. After an update of TYPO3 run `ddev typo3 upgrade:run` locally first. It may change `cms/config/system/settings.php`: remove the `encryptionKey` it adds, put back the comments and commit the rest.
 
@@ -112,12 +157,12 @@ What belongs in them: the database, `cms/public/fileadmin` without `_processed_`
 
 ## Back to the previous version
 
-Deploy the previous commit the same way. `build/deploy.sh` adds and changes tables and columns but never removes any, so the older version still finds its own. What a newer version has changed in the content does not come back: for that, restore the backup of the database made before the deployment.
+`dep rollback staging`, or deploy the previous commit. Versions whose deployment failed are skipped. `build/deploy.sh` adds and changes tables and columns but never removes any, so the older version still finds its own. What a newer version has changed in the content does not come back: for that, restore the backup of the database made before the deployment.
 
 ## Cron job
 
 ```
-*/5 * * * * cd /path/to/project/cms && vendor/bin/typo3 scheduler:run
+*/5 * * * * cd /var/www/staging/current && vendor/bin/typo3 scheduler:run
 ```
 
 Before going live: adjust the addresses in `cms/config/sites/main/config.yaml`, set up the backups and restore one, set `TYPO3_WARNING_EMAIL`, and open the preview of a hidden page as an editor.
