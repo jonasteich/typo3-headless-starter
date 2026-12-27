@@ -26,6 +26,12 @@ export async function expectFocusKept(page: Page): Promise<void> {
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName), 'The action lost the focus').not.toBe('BODY');
 }
 
+/** Accessibility of the page as it is now, for example with error messages. */
+export async function findBarriers(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  return violations.map(({ id, help, nodes }) => `${id} (${help}): ${nodes[0]!.html}`);
+}
+
 /** Opens a page and returns what is wrong with it: errors in the browser, accessibility, width. */
 export async function findProblems(page: Page, path: string, status = 200): Promise<string[]> {
   const problems: string[] = [];
@@ -33,8 +39,7 @@ export async function findProblems(page: Page, path: string, status = 200): Prom
   page.on('pageerror', error => problems.push(error.message));
   page.on('response', response => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`));
   await openPage(page, path);
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
-  problems.push(...violations.map(({ id, help, nodes }) => `${id} (${help}): ${nodes[0]!.html}`));
+  problems.push(...await findBarriers(page));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (overflow > 0) problems.push(`${overflow}px wider than the screen`);
   // Chromium also logs the expected status of the page itself.

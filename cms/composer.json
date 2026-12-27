@@ -13,6 +13,7 @@
     "php": "^8.4",
     "friendsoftypo3/headless": "^5.0",
     "helhum/dotenv-connector": "^3.2",
+    "starter/forms": "@dev",
     "starter/site-package": "@dev",
     "typo3/cms-backend": "^14.3",
     "typo3/cms-belog": "^14.3",
@@ -23,6 +24,7 @@
     "typo3/cms-filelist": "^14.3",
     "typo3/cms-filemetadata": "^14.3",
     "typo3/cms-fluid": "^14.3",
+    "typo3/cms-form": "^14.3",
     "typo3/cms-frontend": "^14.3",
     "typo3/cms-impexp": "^14.3",
     "typo3/cms-info": "^14.3",
@@ -52,6 +54,7 @@
   },
   "autoload-dev": {
     "psr-4": {
+      "Starter\\Forms\\Tests\\": "packages/forms/Tests/",
       "Starter\\SitePackage\\Tests\\": "packages/site-package/Tests/"
     }
   },

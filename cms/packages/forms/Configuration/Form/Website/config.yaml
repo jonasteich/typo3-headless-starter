@@ -1,0 +1,77 @@
+name: starter/forms
+label: 'Forms of the website'
+priority: 200
+
+persistenceManager:
+  allowedExtensionPaths:
+    100: 'EXT:starter_forms/Resources/Private/Forms/'
+
+prototypes:
+  standard:
+    formElementsDefinition:
+      Form:
+        renderingOptions:
+          translation:
+            translationFiles:
+              100: 'EXT:starter_forms/Resources/Private/Language/forms.xlf'
+          # Error of a finisher as JSON
+          templateRootPaths:
+            100: 'EXT:starter_forms/Resources/Private/Templates/'
+        formEditor:
+          editors:
+            900:
+              selectOptions:
+                # Anybody could send texts of their own to other people, with our address as sender.
+                20: ~
+                # There are no uploads.
+                50: ~
+                # The website follows the redirect of the Core as well.
+                200: ~
+          propertyCollections:
+            finishers:
+              20:
+                editors:
+                  # May stay empty, see UseSystemSender.
+                  500:
+                    propertyValidators:
+                      10: NaiveEmailOrEmpty
+      # Without a group, the form editor does not offer them: FormField.vue cannot show them. "FormsTest" writes the
+      # remaining types to frontend/tests/fixtures, and a test there looks for each of them.
+      Page: { formEditor: { group: ~ } }
+      SummaryPage: { formEditor: { group: ~ } }
+      GridRow: { formEditor: { group: ~ } }
+      GridColumn: { formEditor: { group: ~ } }
+      Password: { formEditor: { group: ~ } }
+      AdvancedPassword: { formEditor: { group: ~ } }
+      FileUpload: { formEditor: { group: ~ } }
+      ImageUpload: { formEditor: { group: ~ } }
+      ContentElement: { formEditor: { group: ~ } }
+      CountrySelect: { formEditor: { group: ~ } }
+      DatePicker: { formEditor: { group: ~ } }
+    validatorsDefinition:
+      OfferedValues:
+        implementationClassName: Starter\Forms\Validation\OfferedValuesValidator
+    finishersDefinition:
+      Confirmation:
+        options:
+          templateRootPaths:
+            100: 'EXT:starter_forms/Resources/Private/Templates/Confirmation/'
+      EmailToReceiver:
+        options:
+          # The layout of the Core links to the address of the CMS.
+          layoutRootPaths:
+            100: 'EXT:starter_forms/Resources/Private/Layouts/Email/'
+        FormEngine:
+          elements:
+            senderAddress:
+              config:
+                required: false
+            # Saving the element would replace the language of the form with an empty one.
+            translation.language: ~
+
+formManager:
+  selectablePrototypesConfiguration:
+    100:
+      newFormTemplates:
+        # Has a second page, and the form in this package replaces it.
+        200: ~

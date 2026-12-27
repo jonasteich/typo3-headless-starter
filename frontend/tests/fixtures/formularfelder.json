@@ -1,0 +1,377 @@
+{
+    "id": 1,
+    "type": "Standard",
+    "slug": "/formularfelder",
+    "media": [],
+    "seo": {
+        "title": "Formularfelder",
+        "meta": [
+            {
+                "name": "generator",
+                "content": "TYPO3 CMS x T3Headless"
+            }
+        ],
+        "link": [
+            {
+                "href": "https://www.example.com/formularfelder",
+                "rel": "canonical"
+            }
+        ],
+        "htmlAttrs": {
+            "lang": "de",
+            "dir": null
+        },
+        "bodyAttrs": {
+            "class": "pid-6 layout-layout-0"
+        }
+    },
+    "breadcrumbs": [
+        {
+            "title": "Startseite",
+            "link": "/",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "hasSubpages": 1
+        }
+    ],
+    "appearance": {
+        "layout": "layout-0",
+        "backendLayout": "default"
+    },
+    "content": {
+        "colPos0": [
+            {
+                "id": 1,
+                "type": "form_formframework",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "link": {
+                        "href": "/formularfelder?tx_form_formframework%5Baction%5D=perform&tx_form_formframework%5Bcontroller%5D=FormFrontend&cHash=hash",
+                        "target": null,
+                        "class": null,
+                        "title": null,
+                        "linkText": "",
+                        "additionalAttributes": []
+                    },
+                    "header": "Alle Felder",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "subheader": "",
+                    "form": {
+                        "id": "all-fields-1",
+                        "submit": "Absenden",
+                        "fields": [
+                            {
+                                "name": "",
+                                "type": "StaticText",
+                                "label": "Hinweis",
+                                "html": "<p>Ein Text <strong>zwischen</strong> den Feldern</p>",
+                                "description": "",
+                                "required": false,
+                                "value": [],
+                                "options": [],
+                                "attributes": null,
+                                "fields": []
+                            },
+                            {
+                                "name": "",
+                                "type": "Fieldset",
+                                "label": "Eingaben",
+                                "html": "",
+                                "description": "",
+                                "required": false,
+                                "value": [],
+                                "options": [],
+                                "attributes": null,
+                                "fields": [
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][text]",
+                                        "type": "Text",
+                                        "label": "Text",
+                                        "html": "",
+                                        "description": "",
+                                        "required": true,
+                                        "value": [],
+                                        "options": [],
+                                        "attributes": {
+                                            "placeholder": "Beispiel"
+                                        },
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][textarea]",
+                                        "type": "Textarea",
+                                        "label": "Mehrzeiliger Text",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [
+                                            "Zeile eins\nZeile zwei"
+                                        ],
+                                        "options": [],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][email]",
+                                        "type": "Email",
+                                        "label": "E-Mail",
+                                        "html": "",
+                                        "description": "",
+                                        "required": true,
+                                        "value": [],
+                                        "options": [],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][telephone]",
+                                        "type": "Telephone",
+                                        "label": "Telefon",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [],
+                                        "options": [],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][url]",
+                                        "type": "Url",
+                                        "label": "Internetadresse",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [],
+                                        "options": [],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][number]",
+                                        "type": "Number",
+                                        "label": "Zahl",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [],
+                                        "options": [],
+                                        "attributes": {
+                                            "min": "1",
+                                            "max": "10",
+                                            "step": "1"
+                                        },
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][date]",
+                                        "type": "Date",
+                                        "label": "Datum",
+                                        "html": "",
+                                        "description": "Ihr Wunschtermin",
+                                        "required": false,
+                                        "value": [],
+                                        "options": [],
+                                        "attributes": null,
+                                        "fields": []
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "",
+                                "type": "Fieldset",
+                                "label": "Auswahl",
+                                "html": "",
+                                "description": "",
+                                "required": false,
+                                "value": [],
+                                "options": [],
+                                "attributes": null,
+                                "fields": [
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][singleselect]",
+                                        "type": "SingleSelect",
+                                        "label": "Eins aus der Liste",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [],
+                                        "options": [
+                                            {
+                                                "value": "",
+                                                "label": "Bitte wählen"
+                                            },
+                                            {
+                                                "value": "a",
+                                                "label": "Auswahl A"
+                                            },
+                                            {
+                                                "value": "b",
+                                                "label": "Auswahl B"
+                                            }
+                                        ],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][multiselect]",
+                                        "type": "MultiSelect",
+                                        "label": "Mehrere aus der Liste",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [],
+                                        "options": [
+                                            {
+                                                "value": "a",
+                                                "label": "Auswahl A"
+                                            },
+                                            {
+                                                "value": "b",
+                                                "label": "Auswahl B"
+                                            }
+                                        ],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][radiobutton]",
+                                        "type": "RadioButton",
+                                        "label": "Eins davon",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [
+                                            "b"
+                                        ],
+                                        "options": [
+                                            {
+                                                "value": "a",
+                                                "label": "Auswahl A"
+                                            },
+                                            {
+                                                "value": "b",
+                                                "label": "Auswahl B"
+                                            }
+                                        ],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][multicheckbox]",
+                                        "type": "MultiCheckbox",
+                                        "label": "Mehrere davon",
+                                        "html": "",
+                                        "description": "",
+                                        "required": false,
+                                        "value": [
+                                            "a"
+                                        ],
+                                        "options": [
+                                            {
+                                                "value": "a",
+                                                "label": "Auswahl A"
+                                            },
+                                            {
+                                                "value": "b",
+                                                "label": "Auswahl B"
+                                            }
+                                        ],
+                                        "attributes": null,
+                                        "fields": []
+                                    },
+                                    {
+                                        "name": "tx_form_formframework[all-fields-1][checkbox]",
+                                        "type": "Checkbox",
+                                        "label": "Ich habe die Hinweise gelesen",
+                                        "html": "Ich habe die <a href=\"/\">Hinweise</a> gelesen",
+                                        "description": "",
+                                        "required": true,
+                                        "value": [],
+                                        "options": [
+                                            {
+                                                "value": "1",
+                                                "label": ""
+                                            }
+                                        ],
+                                        "attributes": null,
+                                        "fields": []
+                                    }
+                                ]
+                            }
+                        ],
+                        "hidden": [
+                            {
+                                "name": "tx_form_formframework[all-fields-1][hidden]",
+                                "value": "unsichtbar"
+                            },
+                            {
+                                "name": "tx_form_formframework[all-fields-1][__currentPage]",
+                                "value": "1"
+                            },
+                            {
+                                "name": "tx_form_formframework[all-fields-1][__trustedProperties]",
+                                "value": "token"
+                            },
+                            {
+                                "name": "tx_form_formframework[all-fields-1][__state]",
+                                "value": "token"
+                            }
+                        ],
+                        "honeypot": "tx_form_formframework[all-fields-1][honeypot]",
+                        "errors": [],
+                        "failure": "",
+                        "message": "",
+                        "element": null
+                    }
+                }
+            }
+        ]
+    },
+    "i18n": [
+        {
+            "title": "Deutsch",
+            "link": "/formularfelder",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 0,
+            "locale": "de-DE",
+            "navigationTitle": "Deutsch",
+            "twoLetterIsoCode": "de",
+            "hreflang": "de",
+            "direction": "ltr",
+            "flag": "flags-de",
+            "available": 1
+        },
+        {
+            "title": "English",
+            "link": "",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 1,
+            "locale": "en-GB",
+            "navigationTitle": "English",
+            "twoLetterIsoCode": "en",
+            "hreflang": "en",
+            "direction": "ltr",
+            "flag": "flags-gb",
+            "available": 0
+        }
+    ],
+    "title": "Formularfelder",
+    "hidden": false
+}

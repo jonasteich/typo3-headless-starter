@@ -34,6 +34,9 @@ jobs:
           MARIADB_ROOT_PASSWORD: root
         ports: ['3306:3306']
         options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+      mails:
+        image: axllent/mailpit:v1.27
+        ports: ['1025:1025', '8025:8025']
     env:
       TYPO3_CONTEXT: Production
       TYPO3_BASE_URL: http://localhost:8080
@@ -44,6 +47,10 @@ jobs:
       TYPO3_DB_NAME: website
       TYPO3_DB_USER: root
       TYPO3_DB_PASSWORD: root
+      TYPO3_MAIL_TRANSPORT: smtp
+      TYPO3_MAIL_SMTP_SERVER: localhost:1025
+      TYPO3_MAIL_FROM_ADDRESS: website@example.com
+      TYPO3_MAIL_FROM_NAME: Website
       typo3DatabaseDriver: mysqli
       typo3DatabaseHost: 127.0.0.1
       typo3DatabaseUsername: root
@@ -96,6 +103,7 @@ jobs:
         env:
           BASE_URL: http://localhost:3000
           CMS_URL: http://localhost:8080
+          MAILS_URL: http://localhost:8025
           PHP_CLI_SERVER_WORKERS: 4
         run: |
           (cd cms && exec php -d memory_limit=512M -S localhost:8080 -t public build/router.php) > cms/var/log/server.log 2>&1 &

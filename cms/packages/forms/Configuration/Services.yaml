@@ -1,0 +1,10 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Starter\Forms\:
+    resource: '../Classes/*'
+    # EXT:headless and Extbase create these with arguments of their own.
+    exclude: '../Classes/{Json,Validation}/*'

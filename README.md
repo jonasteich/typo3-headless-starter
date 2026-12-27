@@ -60,7 +60,9 @@ Editors ─────────────────────> TYPO3 (
 
 Already set up: two languages, navigation, error pages, redirects, sitemap, preview of hidden pages, videos only after a click, Content Security Policy. If an element fails, only that element is missing.
 
-Not included: forms, login for visitors, search. The path for forms through Nuxt is prepared, see the skill `forms`.
+Forms come from EXT:form: a contact form in Git, others built by administrators in the module "Forms". Editors place them and set the recipient in the content element.
+
+Not included: login for visitors, search, uploads and forms with several steps. The path through Nuxt is prepared, see the skill `forms`.
 
 ## Working with Claude Code
 
@@ -97,6 +99,7 @@ This is how a feature goes best:
 | Folder | Content |
 |---|---|
 | `cms/packages/site-package` | Site set with JSON output, Content Blocks, tests |
+| `cms/packages/forms` | Contact form and the connection between EXT:form and the website |
 | `cms/config`, `cms/build` | Site and system configuration, installation and deployment |
 | `cms/deploy.php` | Servers and [deployment over SSH](docs/deployment.md#deployment-over-ssh) |
 | `frontend/app` | Components, layout, texts |

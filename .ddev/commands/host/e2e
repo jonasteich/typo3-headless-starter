@@ -17,5 +17,6 @@ fi
 BASE_URL=$(ddev exec printenv TYPO3_FRONTEND_URL)
 CMS_URL=$(ddev exec printenv TYPO3_BASE_URL)
 LOCAL_PASSWORD=$(ddev local-password)
-export BASE_URL CMS_URL LOCAL_PASSWORD
+MAILS_URL="$BASE_URL:8026"
+export MAILS_URL BASE_URL CMS_URL LOCAL_PASSWORD
 npx playwright test "$@"

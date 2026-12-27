@@ -287,6 +287,15 @@
                     "headerLink": "",
                     "menu": [
                         {
+                            "title": "Kontakt",
+                            "link": "/kontakt",
+                            "target": "",
+                            "active": 0,
+                            "current": 0,
+                            "spacer": 0,
+                            "hasSubpages": 0
+                        },
+                        {
                             "title": "Beispiele",
                             "link": "/beispiele",
                             "target": "",

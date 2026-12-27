@@ -1,0 +1,6 @@
+# As in the groups of the Core, editors choose a form and its recipient. Administrators build forms in the module "Forms".
+
+# Without it, the element only offers forms from extensions. The Core itself refuses changes outside of the module.
+tables: [form_definition]
+
+contentTypes: [form_formframework]

@@ -24,7 +24,7 @@ The variables have to be set for web server, console and cron jobs, already duri
 | `TYPO3_DB_HOST`, `TYPO3_DB_PORT`, `TYPO3_DB_NAME`, `TYPO3_DB_USER`, `TYPO3_DB_PASSWORD` | Database |
 | `TYPO3_MAIL_TRANSPORT` | `smtp` or `sendmail` |
 | `TYPO3_MAIL_SMTP_SERVER`, `TYPO3_MAIL_SMTP_USERNAME`, `TYPO3_MAIL_SMTP_PASSWORD` | Mail server as `host:port` and credentials |
-| `TYPO3_MAIL_FROM_ADDRESS`, `TYPO3_MAIL_FROM_NAME` | Sender |
+| `TYPO3_MAIL_FROM_ADDRESS`, `TYPO3_MAIL_FROM_NAME` | Sender, also of the forms. The mail server has to be allowed to send for this address. |
 | `TYPO3_WARNING_EMAIL` | receives a mail when several logins to the backend fail within an hour, or someone logs in to the Install Tool. Without it nobody is told. |
 | `TYPO3_INSTALL_TOOL_PASSWORD_HASH` | only if needed. Put it in single quotes in shell files, the hash contains `$`. |
 
@@ -165,4 +165,4 @@ What belongs in them: the database, `cms/public/fileadmin` without `_processed_`
 */5 * * * * cd /var/www/staging/current && vendor/bin/typo3 scheduler:run
 ```
 
-Before going live: adjust the addresses in `cms/config/sites/main/config.yaml`, set up the backups and restore one, set `TYPO3_WARNING_EMAIL`, and open the preview of a hidden page as an editor.
+Before going live: adjust the addresses in `cms/config/sites/main/config.yaml`, set up the backups and restore one, set `TYPO3_WARNING_EMAIL`, open the preview of a hidden page as an editor, and send the contact form once: its recipient is set in the content element, without one nothing can be sent.

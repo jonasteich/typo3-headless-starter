@@ -1,0 +1,17 @@
+tt_content.form_formframework.fields.content.fields {
+  # EXT:headless leaves out the heading of this element.
+  header < lib.contentElementWithHeader.fields.content.fields.header
+  headerLayout < lib.contentElementWithHeader.fields.content.fields.headerLayout
+  headerPosition < lib.contentElementWithHeader.fields.content.fields.headerPosition
+  headerLink < lib.contentElementWithHeader.fields.content.fields.headerLink
+  subheader < lib.contentElementWithHeader.fields.content.fields.subheader
+}
+
+# An element without a selected form would otherwise break the whole page.
+lib.starterForm < tt_content.form_formframework.fields.content.fields.form
+tt_content.form_formframework.fields.content.fields.form >
+tt_content.form_formframework.fields.content.fields.form = CASE
+tt_content.form_formframework.fields.content.fields.form {
+  if.isTrue.data = flexform:pi_flexform:settings.persistenceIdentifier
+  default < lib.starterForm
+}

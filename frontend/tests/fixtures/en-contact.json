@@ -1,0 +1,216 @@
+{
+    "id": 1,
+    "type": "Standard",
+    "slug": "/contact",
+    "media": [],
+    "seo": {
+        "title": "Contact",
+        "meta": [
+            {
+                "name": "generator",
+                "content": "TYPO3 CMS x T3Headless"
+            }
+        ],
+        "link": [
+            {
+                "href": "https://www.example.com/en/contact",
+                "rel": "canonical"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "de",
+                "href": "https://www.example.com/kontakt"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "en",
+                "href": "https://www.example.com/en/contact"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "x-default",
+                "href": "https://www.example.com/kontakt"
+            }
+        ],
+        "htmlAttrs": {
+            "lang": "en",
+            "dir": null
+        },
+        "bodyAttrs": {
+            "class": "pid-7 layout-layout-0"
+        }
+    },
+    "breadcrumbs": [
+        {
+            "title": "Home",
+            "link": "/en/",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "hasSubpages": 1
+        },
+        {
+            "title": "Contact",
+            "link": "/en/contact",
+            "target": "",
+            "active": 1,
+            "current": 1,
+            "spacer": 0,
+            "hasSubpages": 0
+        }
+    ],
+    "appearance": {
+        "layout": "layout-0",
+        "backendLayout": "default"
+    },
+    "content": {
+        "colPos0": [
+            {
+                "id": 1,
+                "type": "form_formframework",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "link": {
+                        "href": "/en/contact?tx_form_formframework%5Baction%5D=perform&tx_form_formframework%5Bcontroller%5D=FormFrontend&cHash=hash",
+                        "target": null,
+                        "class": null,
+                        "title": null,
+                        "linkText": "",
+                        "additionalAttributes": []
+                    },
+                    "header": "Write to us",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "subheader": "",
+                    "form": {
+                        "id": "contact-1",
+                        "submit": "Send message",
+                        "fields": [
+                            {
+                                "name": "tx_form_formframework[contact-1][name]",
+                                "type": "Text",
+                                "label": "Name",
+                                "html": "",
+                                "description": "",
+                                "required": true,
+                                "value": [],
+                                "options": [],
+                                "attributes": {
+                                    "autocomplete": "name",
+                                    "maxlength": "100"
+                                },
+                                "fields": []
+                            },
+                            {
+                                "name": "tx_form_formframework[contact-1][email]",
+                                "type": "Email",
+                                "label": "Email address",
+                                "html": "",
+                                "description": "",
+                                "required": true,
+                                "value": [],
+                                "options": [],
+                                "attributes": {
+                                    "autocomplete": "email"
+                                },
+                                "fields": []
+                            },
+                            {
+                                "name": "tx_form_formframework[contact-1][phone]",
+                                "type": "Telephone",
+                                "label": "Phone",
+                                "html": "",
+                                "description": "Only if you would like us to call you back.",
+                                "required": false,
+                                "value": [],
+                                "options": [],
+                                "attributes": {
+                                    "autocomplete": "tel",
+                                    "maxlength": "50"
+                                },
+                                "fields": []
+                            },
+                            {
+                                "name": "tx_form_formframework[contact-1][message]",
+                                "type": "Textarea",
+                                "label": "Message",
+                                "html": "",
+                                "description": "",
+                                "required": true,
+                                "value": [],
+                                "options": [],
+                                "attributes": {
+                                    "maxlength": "5000"
+                                },
+                                "fields": []
+                            }
+                        ],
+                        "hidden": [
+                            {
+                                "name": "tx_form_formframework[contact-1][__currentPage]",
+                                "value": "1"
+                            },
+                            {
+                                "name": "tx_form_formframework[contact-1][__trustedProperties]",
+                                "value": "token"
+                            },
+                            {
+                                "name": "tx_form_formframework[contact-1][__state]",
+                                "value": "token"
+                            }
+                        ],
+                        "honeypot": "tx_form_formframework[contact-1][honeypot]",
+                        "errors": [],
+                        "failure": "",
+                        "message": "",
+                        "element": null
+                    }
+                }
+            }
+        ]
+    },
+    "i18n": [
+        {
+            "title": "Deutsch",
+            "link": "/kontakt",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 0,
+            "locale": "de-DE",
+            "navigationTitle": "Deutsch",
+            "twoLetterIsoCode": "de",
+            "hreflang": "de",
+            "direction": "ltr",
+            "flag": "flags-de",
+            "available": 1
+        },
+        {
+            "title": "English",
+            "link": "/en/contact",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 1,
+            "locale": "en-GB",
+            "navigationTitle": "English",
+            "twoLetterIsoCode": "en",
+            "hreflang": "en",
+            "direction": "ltr",
+            "flag": "flags-gb",
+            "available": 1
+        }
+    ],
+    "title": "Contact",
+    "hidden": false
+}

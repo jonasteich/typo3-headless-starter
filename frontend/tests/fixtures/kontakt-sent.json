@@ -1,0 +1,144 @@
+{
+    "id": 1,
+    "type": "Standard",
+    "slug": "/kontakt",
+    "media": [],
+    "seo": {
+        "title": "Kontakt",
+        "meta": [
+            {
+                "name": "generator",
+                "content": "TYPO3 CMS x T3Headless"
+            }
+        ],
+        "link": [
+            {
+                "href": "https://www.example.com/kontakt",
+                "rel": "canonical"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "de",
+                "href": "https://www.example.com/kontakt"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "en",
+                "href": "https://www.example.com/en/contact"
+            },
+            {
+                "rel": "alternate",
+                "hreflang": "x-default",
+                "href": "https://www.example.com/kontakt"
+            }
+        ],
+        "htmlAttrs": {
+            "lang": "de",
+            "dir": null
+        },
+        "bodyAttrs": {
+            "class": "pid-7 layout-layout-0"
+        }
+    },
+    "breadcrumbs": [
+        {
+            "title": "Startseite",
+            "link": "/",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "hasSubpages": 1
+        },
+        {
+            "title": "Kontakt",
+            "link": "/kontakt",
+            "target": "",
+            "active": 1,
+            "current": 1,
+            "spacer": 0,
+            "hasSubpages": 0
+        }
+    ],
+    "appearance": {
+        "layout": "layout-0",
+        "backendLayout": "default"
+    },
+    "content": {
+        "colPos0": [
+            {
+                "id": 1,
+                "type": "form_formframework",
+                "colPos": 0,
+                "appearance": {
+                    "layout": "default",
+                    "frameClass": "default",
+                    "spaceBefore": "",
+                    "spaceAfter": ""
+                },
+                "content": {
+                    "link": {
+                        "href": "/kontakt?tx_form_formframework%5Baction%5D=perform&tx_form_formframework%5Bcontroller%5D=FormFrontend&cHash=hash",
+                        "target": null,
+                        "class": null,
+                        "title": null,
+                        "linkText": "",
+                        "additionalAttributes": []
+                    },
+                    "header": "Schreiben Sie uns",
+                    "headerLayout": 0,
+                    "headerPosition": "",
+                    "headerLink": "",
+                    "subheader": "",
+                    "form": {
+                        "id": "contact-1",
+                        "submit": "",
+                        "fields": [],
+                        "hidden": [],
+                        "honeypot": "",
+                        "errors": [],
+                        "failure": "",
+                        "message": "Vielen Dank für Ihre Nachricht. Wir melden uns so bald wie möglich.",
+                        "element": null
+                    }
+                }
+            }
+        ]
+    },
+    "i18n": [
+        {
+            "title": "Deutsch",
+            "link": "/kontakt",
+            "target": "",
+            "active": 1,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 0,
+            "locale": "de-DE",
+            "navigationTitle": "Deutsch",
+            "twoLetterIsoCode": "de",
+            "hreflang": "de",
+            "direction": "ltr",
+            "flag": "flags-de",
+            "available": 1
+        },
+        {
+            "title": "English",
+            "link": "/en/contact",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "languageId": 1,
+            "locale": "en-GB",
+            "navigationTitle": "English",
+            "twoLetterIsoCode": "en",
+            "hreflang": "en",
+            "direction": "ltr",
+            "flag": "flags-gb",
+            "available": 1
+        }
+    ],
+    "title": "Kontakt",
+    "hidden": false
+}

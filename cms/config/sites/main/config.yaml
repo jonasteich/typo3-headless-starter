@@ -12,6 +12,7 @@ baseVariants:
     condition: 'getenv("TYPO3_BASE_URL") != ""'
 dependencies:
   - starter/site-package
+  - starter/forms
 languages:
   - title: Deutsch
     enabled: true

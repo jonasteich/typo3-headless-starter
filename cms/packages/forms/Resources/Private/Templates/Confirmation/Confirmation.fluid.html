@@ -1,0 +1,12 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:if condition="{isPreparedMessage}">
+    <f:then>
+        <f:comment>A content element, which EXT:headless outputs as JSON. Nothing if it is hidden or deleted.</f:comment>
+        <f:if condition="{message}">{f:format.raw(value: '{"element":')}{message -> f:format.raw()}{f:format.raw(value: '}')}</f:if>
+    </f:then>
+    <f:else>
+        <f:variable name="html">{message -> f:sanitize.html() -> f:transform.html()}</f:variable>
+        {f:format.json(value: {message: html}) -> f:format.raw()}
+    </f:else>
+</f:if>
+</html>

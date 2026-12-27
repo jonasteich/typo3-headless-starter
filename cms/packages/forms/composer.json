@@ -1,0 +1,25 @@
+{
+  "name": "starter/forms",
+  "description": "Contact form and other forms of EXT:form as JSON for the website",
+  "type": "typo3-cms-extension",
+  "license": "GPL-2.0-or-later",
+  "version": "1.0.0",
+  "require": {
+    "php": "^8.4",
+    "friendsoftypo3/headless": "^5.0",
+    "starter/site-package": "@dev",
+    "typo3/cms-core": "^14.3",
+    "typo3/cms-extbase": "^14.3",
+    "typo3/cms-form": "^14.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Starter\\Forms\\": "Classes/"
+    }
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "starter_forms"
+    }
+  }
+}

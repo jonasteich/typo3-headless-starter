@@ -11,7 +11,16 @@ The path through Nuxt is finished, you build the TYPO3 side and the component:
 - Cookies from TYPO3 also reach the browser on the GET of the page. The request token of a login is only valid together with the cookie `typo3nonce_*`.
 - `useCmsForm(props)` sends, replaces the content of the element with the answer, follows redirects and sets the focus to `ref="message"`.
 
-## Order
+## With EXT:form
+
+The package `cms/packages/forms` is finished. Another form needs no PHP and no Vue: copy `contact.form.yaml` and its texts in both `.xlf`, or build it in the module "Forms".
+
+- Formatted texts of a finisher (`message`) start with `<p>` in the YAML, as the editor in the backend writes them. TYPO3 stops translating a text as soon as the saved one differs, so visitors would read English after the first save. `editor-forms.spec.ts` checks the contact form only.
+- A new field type: remove its line in `Configuration/Form/Website/config.yaml`, add it to `ExampleForms.php` and `FormField.vue`. Steps, uploads and a summary also need `WebsiteForm.php`.
+- Every finisher answers with one line of JSON (`message`, `element` or `failure`), also if there are several. Editors may put the confirmation before the mail, and choose a content element for it.
+- The snapshot of the testing framework encodes JSON columns twice, `FormsTest` repairs the forms from the database.
+
+## Order, for everything else
 
 1. Install the extension, look at the JSON for **three** cases and record it as a fixture with `assertMatchesFixture()` in a test of your package: empty, rejected by the server, successful. Replace tokens and random names first, they are new in every answer.
 2. Write types from this JSON. Errors are usually lists per field, not one text. `npm run typecheck` compares them with the fixtures.

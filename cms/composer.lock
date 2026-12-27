@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5c7d5d9abb7943f06d0d1853c0caf203",
+    "content-hash": "ee2949155b64cbb4e4743adb48eb65a6",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2635,6 +2635,41 @@
             },
             "time": "2024-09-11T13:17:53+00:00",
             "published-time": "2024-09-11T13:21:14+00:00"
+        },
+        {
+            "name": "starter/forms",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/forms",
+                "reference": "6bc0bef5ea6ae0d460d99221011f2a5602c0e907"
+            },
+            "require": {
+                "friendsoftypo3/headless": "^5.0",
+                "php": "^8.4",
+                "starter/site-package": "@dev",
+                "typo3/cms-core": "^14.3",
+                "typo3/cms-extbase": "^14.3",
+                "typo3/cms-form": "^14.3"
+            },
+            "type": "typo3-cms-extension",
+            "extra": {
+                "typo3/cms": {
+                    "extension-key": "starter_forms"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Starter\\Forms\\": "Classes/"
+                }
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Contact form and other forms of EXT:form as JSON for the website",
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "starter/site-package",
@@ -7357,6 +7392,82 @@
             ],
             "time": "2026-12-15T08:25:04+00:00",
             "published-time": "2026-12-15T08:30:13+00:00"
+        },
+        {
+            "name": "typo3/cms-form",
+            "version": "v14.3.14",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/TYPO3-CMS/form.git",
+                "reference": "dbca20cd71543f99345ef2388b56ca1314ab78b0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/TYPO3-CMS/form/zipball/dbca20cd71543f99345ef2388b56ca1314ab78b0",
+                "reference": "dbca20cd71543f99345ef2388b56ca1314ab78b0",
+                "shasum": ""
+            },
+            "require": {
+                "psr/http-message": "^1.1 || ^2.0",
+                "symfony/expression-language": "^7.4.24",
+                "typo3/cms-core": "14.3.14",
+                "typo3/cms-frontend": "14.3.14"
+            },
+            "conflict": {
+                "typo3/cms": "*"
+            },
+            "suggest": {
+                "typo3/cms-filelist": "Listing of files in the directory",
+                "typo3/cms-impexp": "Import and Export of records from TYPO3 in a custom serialized format (.T3D) for data exchange with other TYPO3 systems.",
+                "typo3/cms-lowlevel": "To display the YAML configuration in the configuration module"
+            },
+            "type": "typo3-cms-framework",
+            "extra": {
+                "typo3/cms": {
+                    "Package": {
+                        "partOfFactoryDefault": true
+                    },
+                    "extension-key": "form"
+                },
+                "branch-alias": {
+                    "dev-main": "14.3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "TYPO3\\CMS\\Form\\": "Classes/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "TYPO3 Core Team",
+                    "email": "typo3cms@typo3.org",
+                    "role": "Developer"
+                }
+            ],
+            "description": "TYPO3 CMS Form - Flexible TYPO3 frontend form framework that comes with a backend editor interface.",
+            "homepage": "https://typo3.community/",
+            "support": {
+                "chat": "https://typo3.community/meet/slack/",
+                "docs": "https://docs.typo3.org/c/typo3/cms-form/main/en-us/",
+                "forum": "https://talk.typo3.org/",
+                "issues": "https://forge.typo3.org/issues/",
+                "rss": "https://news.typo3.com/rss/",
+                "security": "https://typo3.org/security/",
+                "source": "https://github.com/TYPO3/typo3/"
+            },
+            "funding": [
+                {
+                    "url": "https://typo3.org/membership",
+                    "type": "membership"
+                }
+            ],
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:30:31+00:00"
         },
         {
             "name": "typo3/cms-frontend",
@@ -12942,6 +13053,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "starter/forms": 20,
         "starter/site-package": 20,
         "typo3/dev-companion": 20
     },

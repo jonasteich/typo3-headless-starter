@@ -1,0 +1,90 @@
+# The contact form. The texts are translated in Resources/Private/Language/de.forms.xlf. Editors enter the recipient
+# in the content element ("Override finisher settings"), without one nothing can be sent.
+identifier: contact
+label: 'Contact form'
+type: Form
+prototypeName: standard
+
+renderingOptions:
+  submitButtonLabel: 'Send message'
+
+finishers:
+  - identifier: EmailToReceiver
+    options:
+      subject: 'Message from {name}'
+      title: 'Message from the contact form'
+      recipients: {}
+      # The address of the website, see UseSystemSender. Other mail servers reject mails in the name of the visitor.
+      senderAddress: ''
+      senderName: ''
+      replyToRecipients:
+        '{email}': '{name}'
+      carbonCopyRecipients: {}
+      blindCarbonCopyRecipients: {}
+      addHtmlPart: true
+      attachUploads: false
+      # The recipient reads the mail, not the visitor.
+      translation:
+        language: de
+  - identifier: Confirmation
+    options:
+      # As the editor in the backend writes it. Otherwise saving the element counts as a change and ends the translation.
+      message: '<p>Thank you for your message. We will get back to you as soon as possible.</p>'
+      contentElementUid: ''
+
+renderables:
+  - identifier: page-1
+    label: ''
+    type: Page
+    renderables:
+      - identifier: name
+        label: 'Name'
+        type: Text
+        defaultValue: ''
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: name
+            required: required
+            maxlength: 100
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 100
+      - identifier: email
+        label: 'Email address'
+        type: Email
+        defaultValue: ''
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: email
+            required: required
+        validators:
+          - identifier: NotEmpty
+          - identifier: EmailAddress
+      - identifier: phone
+        label: 'Phone'
+        type: Telephone
+        defaultValue: ''
+        properties:
+          elementDescription: 'Only if you would like us to call you back.'
+          fluidAdditionalAttributes:
+            autocomplete: tel
+            maxlength: 50
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 50
+      - identifier: message
+        label: 'Message'
+        type: Textarea
+        defaultValue: ''
+        properties:
+          fluidAdditionalAttributes:
+            required: required
+            maxlength: 5000
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 5000

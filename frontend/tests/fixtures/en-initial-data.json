@@ -1,6 +1,15 @@
 {
     "navigation": [
         {
+            "title": "Contact",
+            "link": "/en/contact",
+            "target": "",
+            "active": 0,
+            "current": 0,
+            "spacer": 0,
+            "hasSubpages": 0
+        },
+        {
             "title": "Examples",
             "link": "/en/examples",
             "target": "",
