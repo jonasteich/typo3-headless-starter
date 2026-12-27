@@ -1,6 +1,7 @@
 # Configuration (`cms/config`, `cms/build`, `.ddev`, `nuxt.config.ts`)
 
 - No secrets in files under Git. Every new variable is also listed in `docs/deployment.md`.
+- Git leads for `config/sites`: change it in DDEV, commit, deploy. On servers `cms/config` is read-only for the web server through file permissions, as TYPO3 recommends, not through code of our own.
 - Relaxations (debug, `trustedHostsPattern`) belong only in the branch for the Development context.
 - A language is in more places than one. Ask first what appears where a translation is missing (nothing, or which other language, see `pitfalls`), and who approves the texts. TYPO3: `cms/config/sites/main/config.yaml`, translated homepage in `RootPage.php`, `availableLocales` in `settings.php` for its language pack. Website: `nuxt.config.ts`, `useLabels.ts`, sitemap in `robots.txt.get.ts`. Tests: a page of its own in `ExamplePages.php` and `ContractTest`, its navigation in `frontend/tests/website.ts`, `locale-gen` in `ci.yaml`. Then `README.md`, if it names the languages. Existing installations have a homepage already, so look at how they get its translation.
 - Check changes to setup or configuration with a fresh clone and an empty database, in the Development and in the Production context. Also open the backend and the preview of a hidden page.
