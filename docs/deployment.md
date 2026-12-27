@@ -4,6 +4,7 @@
 
 - TYPO3: PHP 8.4 with the extensions `composer check-platform-reqs` names, ImageMagick or GraphicsMagick, MariaDB 10.11 (the version CI tests) or another database TYPO3 14 supports. The web server delivers `cms/public` only, never `cms`. Apache uses `public/.htaccess`, for nginx `.ddev/nginx_full` shows the rules.
 - Website: Node.js 24 as a service, behind a proxy with TLS.
+- File permissions as [TYPO3 recommends](https://docs.typo3.org/permalink/t3coreapi:file-permissions-composer@14.3): the web server only writes to `cms/public/fileadmin`, `cms/public/typo3temp` and `cms/var`. Everything else is read-only for it, including `cms/config`. That takes two users: one deploys and owns the files, the web server runs as another. Both write to the three folders, so give them a common group there.
 - `cms/public/fileadmin` and `cms/var` belong to the installation, not to a release: keep them if every release has a folder of its own. Everything else comes from Git and `composer install`.
 
 ## Environment variables
@@ -70,6 +71,14 @@ cd frontend && npm ci && npm run build      # then restart the service
 Both commands print `TODO` at the end if permissions have to be decided. Editors only see new tables once `Configuration/Editors.yaml` of their package names them under `tables`. Personal data belongs under `restrictedTables`.
 
 Whatever administrators have removed from or additionally given to the group `Editor` stays that way on every deployment.
+
+## Site configuration
+
+As TYPO3 recommends, `cms/config/sites` is in Git. It is the same on every server, only the addresses come from `TYPO3_BASE_URL` and `TYPO3_FRONTEND_URL`.
+
+Change it in DDEV, in the backend or in the file, then commit `cms/config/sites` and deploy. The backend writes the file again, without its comments, so read the diff before the commit.
+
+On servers `cms/config` is read-only for the web server (see “What the servers need”), so the backend cannot save the site configuration there and reports an error. If the web server may write to it, a change in the backend is not in Git: it blocks the next `git pull` or is lost with the next release.
 
 ## Back to the previous version
 
