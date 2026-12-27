@@ -12,6 +12,7 @@
   "require": {
     "php": "^8.4",
     "friendsoftypo3/headless": "^5.0",
+    "helhum/dotenv-connector": "^3.2",
     "starter/site-package": "@dev",
     "typo3/cms-backend": "^14.3",
     "typo3/cms-belog": "^14.3",
@@ -39,6 +40,7 @@
     "typo3/cms-viewpage": "^14.3"
   },
   "require-dev": {
+    "deployer/deployer": "^8.0",
     "phpstan/extension-installer": "^1.4",
     "saschaegerer/phpstan-typo3": "^3.1",
     "spaze/phpstan-disallowed-calls": "^4.15",
@@ -57,7 +59,8 @@
     "allow-plugins": {
       "phpstan/extension-installer": true,
       "typo3/class-alias-loader": true,
-      "typo3/cms-composer-installers": true
+      "typo3/cms-composer-installers": true,
+      "helhum/dotenv-connector": true
     },
     "platform": {
       "php": "8.4.1"

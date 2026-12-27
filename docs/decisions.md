@@ -2,6 +2,12 @@
 
 New entries at the top. Every entry says what already exists and why that is not enough.
 
+## Deployment with Deployer, and `.env` on the servers
+
+The TYPO3 documentation names Deployer and its TYPO3 recipe for servers with SSH. Its chapter on Docker in production is still marked as experimental. The recipe knows no second application next to TYPO3, shares `settings.php`, which belongs to Git here, and `rollback` would switch to releases whose deployment had failed. `cms/deploy.php` adds only that.
+
+Web server, console and cron jobs need the same variables, even `TYPO3_CONTEXT`, which TYPO3 reads before `additional.php`. The Core reads no `.env`. `helhum/dotenv-connector`, which the TYPO3 documentation recommends for this, does without code of our own. Variables that are set already win, so DDEV and CI stay the same.
+
 ## `deploy.sh` puts `settings.php` back after the upgrade wizards
 
 TYPO3 recommends running the wizards on every deployment. `upgrade:run` also updates `settings.php`, and has no option against that: it adds an encryption key, because ours is a variable, and removes the comments. The next `git pull` would fail. So the script restores the file and only reports other changes.

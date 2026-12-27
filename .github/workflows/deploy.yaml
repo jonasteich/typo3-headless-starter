@@ -1,0 +1,80 @@
+name: Deployment
+
+# Staging gets every commit on main that CI has passed. Production is started by hand: Actions > Deployment > Run workflow.
+# Nothing runs until the repository variable DEPLOYMENT is "true", see docs/deployment.md.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      server:
+        description: Server
+        type: choice
+        options: [staging, production]
+        default: staging
+      rollback:
+        description: Back to the previous version instead
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOYMENT == 'true' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.server || 'staging' }}
+    # One after another, and never stopped halfway.
+    concurrency:
+      group: deploy-${{ inputs.server || 'staging' }}
+      cancel-in-progress: false
+    env:
+      SERVER: ${{ inputs.server || 'staging' }}
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Only what CI has passed
+        if: ${{ !inputs.rollback }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yaml --commit "$COMMIT" --status success --json databaseId --jq length)
+          [ "$passed" -gt 0 ] || { echo "::error::CI has not passed for $COMMIT"; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, mysqli, pdo_mysql, zip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # Only for Deployer, the server installs its own. TYPO3 is not started here, so it needs no scripts and variables.
+      - run: composer install --no-interaction --no-progress --no-scripts
+        working-directory: cms
+      - name: Prepare SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Deploy
+        if: ${{ !inputs.rollback }}
+        working-directory: cms
+        run: vendor/bin/dep deploy "$SERVER" --no-interaction
+      - name: Roll back
+        if: ${{ inputs.rollback }}
+        working-directory: cms
+        run: vendor/bin/dep rollback "$SERVER" --no-interaction

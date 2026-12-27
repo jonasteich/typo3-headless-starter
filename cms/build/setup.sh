@@ -5,6 +5,8 @@
 #   ADMIN_PASSWORD='…' build/setup.sh --example   also the example page the end-to-end tests need
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# On servers the variables are in this file. TYPO3 reads it itself, but the shell needs them as well.
+if [ -f .env ]; then set -a; . ./.env; set +a; fi
 : "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD (at least 8 characters, upper and lower case, digit, special character)}"
 # TYPO3 checks this too, but only after it has created the tables, and the next attempt needs an empty database.
 for pattern in '.{8}' '[A-Z]' '[a-z]' '[0-9]' '[^A-Za-z0-9]'; do
