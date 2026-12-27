@@ -2,6 +2,10 @@
 
 New entries at the top. Every entry says what already exists and why that is not enough.
 
+## `deploy.sh` puts `settings.php` back after the upgrade wizards
+
+TYPO3 recommends running the wizards on every deployment. `upgrade:run` also updates `settings.php`, and has no option against that: it adds an encryption key, because ours is a variable, and removes the comments. The next `git pull` would fail. So the script restores the file and only reports other changes.
+
 ## Example content of every package
 
 Classes with the interface `ExampleContent` create it, `project:setup --example` calls them all. Otherwise the site package would have to know the packages that depend on it.

@@ -56,6 +56,20 @@ return [
             'de',
         ],
     ],
+    'LOG' => [
+        'writerConfiguration' => [
+            'warning' => [
+                // A single file that grows forever, the default of the Core.
+                'TYPO3\\CMS\\Core\\Log\\Writer\\FileWriter' => [
+                    'disabled' => true,
+                ],
+                'TYPO3\\CMS\\Core\\Log\\Writer\\RotatingFileWriter' => [
+                    'interval' => 'daily',
+                    'maxFiles' => 7,
+                ],
+            ],
+        ],
+    ],
     'SYS' => [
         'devIPmask' => '',
         'displayErrors' => 0,
